@@ -1,0 +1,105 @@
+\documentclass[conference]{IEEEtran}
+% Based on the supplied IEEE conference template (June 2024).
+\renewcommand{\labelitemi}{\textbullet}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+
+\begin{document}
+\title{Detecting Sungka Setup Errors from Overhead Photos Using a Convolutional Neural Network}
+\author{\IEEEauthorblockN{Alyssa Joyce R. Tan}
+\IEEEauthorblockA{\textit{College of Computer Studies}\\
+\textit{Cebu Institute of Technology - University}\\
+Cebu City\\
+alyssajoyce.tan@cit.edu}}
+\maketitle
+
+\section{Description of the Problem}
+A sungka board has 14 small pits and a larger pit at each end~\cite{sungka}. For the setup checked in this project, each small pit should hold seven shells before the first move. A player who loses count during setup can place all 98 shells on the board and still have an incorrect starting position. Moving one shell between two correctly filled pits leaves six in one pit and eight in the other. Counting the shells on the whole board would miss the error.
+
+\section{Project Rationale and Significance}
+The starting count determines how many shells a player picks up on the first move. For someone returning to a partly arranged board after an interruption, a photo that identifies both affected pits would show where to take a shell and where to place it. The project will test whether a single overhead view of one physical board contains enough information to make that correction. Touching shells can have a shared outline, and a fully hidden shell may leave no visible clue.
+
+\section{General and Specific Objectives}
+\subsection{General Objective}
+Develop and evaluate a photo-based checker that identifies one-shell setup errors on one sungka board photographed from a fixed overhead position.
+
+\subsection{Specific Objectives}
+\begin{enumerate}
+\item Train a classifier to distinguish six, seven, and eight shells in each small pit, excluding the two end stores.
+\item Mark each affected pit on the board photo and tell the player whether to add or remove one shell.
+\item Compare the classifier with a baseline that counts visible shell shapes. On fresh, hand-verified setups, measure exact pit counts, successful whole-board corrections, and false alarms on correctly arranged boards.
+\end{enumerate}
+
+\section{Proposed ML/DL Approach or Algorithm}
+\subsection{Pit Classification}
+I will train a small convolutional neural network (CNN) in Python using the two-dimensional convolution layer in Keras~\cite{keras}. The fixed camera position allows the same classifier to examine each pit. Each training image needs only a verified shell count, which I can record even when overlapping shells make their individual outlines hard to trace.
+
+Each input will be a padded 128\,\texttimes\,128 RGB pit image with pixel values scaled to [0,\,1]. Two convolutional blocks will use 16 and 32 filters, respectively, with 3\,\texttimes\,3 kernels, rectified linear activations, and 2\,\texttimes\,2 max pooling. A third convolution with 64 filters and a rectified linear activation will feed a global average pooling layer. A three-unit softmax layer will score the possible shell counts. The highest score will determine the prediction for that pit.
+
+Even a board with one misplaced shell supplies 12 seven-shell examples and only one example of each other class. I will train with Adam~\cite{adam} and weighted cross-entropy, assigning weights inversely proportional to class frequencies in the training data. I will keep the weights from the epoch with the highest validation macro-F1, which gives each count class equal weight.
+
+\subsection{Baseline and Evaluation}
+An OpenCV baseline will separate shells from the board by thresholding each pit image, remove small specks, and count connected foreground regions using OpenCV's connected-component labeling~\cite{opencv}. I will choose the threshold and minimum region size on training and validation images and fix them before testing. A baseline count of five, for example, would instruct the player to add two shells. Keeping the raw count makes it possible to score the actual consequence of merged outlines.
+
+I will test both methods on the same fresh setups from a held-out capture session and report the numerator and denominator for each measure.
+\begin{itemize}
+\item \emph{Per-pit accuracy} is the fraction of test pits with the exact hand-verified count. I will also report it separately for pits containing six, seven, and eight shells.
+\item \emph{Successful correction rate} is the fraction of misplaced-shell boards for which both adjustments are exactly right and every other pit is left unmarked.
+\item \emph{False-alarm rate} is the fraction of correctly arranged boards on which the checker flags at least one pit.
+\end{itemize}
+I will inspect misclassified crops alongside their verified counts to see where overlap may have obscured a shell.
+
+\section{Initial Dataset Source and Acquisition Plan}
+I will collect original overhead photographs of one physical sungka board and its 98 shells before play. Board selection and photo collection are pending. Each photograph will show one independently arranged setup and yield 14 labeled pit images.
+
+\begin{enumerate}
+\item \emph{Check visibility.} Photograph one pit with six, seven, and eight shells in several arrangements. Compare visible counts with physical counts to choose lighting and camera height.
+\item \emph{Arrange and photograph the board.} Mark the board and camera positions to keep the orientation fixed. In every session, photograph both correctly filled boards and boards with one shell moved. Rearrange the shells for every example and rotate the source and destination across both rows. Prioritize moved-shell setups to obtain more six- and eight-shell examples while retaining correct boards for false-alarm testing.
+\item \emph{Verify labels.} Record the filename, capture session, and physical count in each pit before disturbing the board. Label positions from left to right as T1--T7 in the top row and B1--B7 in the bottom row. Keep one clear photo per arrangement. Retake blurred or clipped shots and retain natural overlap when the hand count is verified.
+\item \emph{Split by session.} Assign whole sessions to training, validation, or testing. Keep each photo and its 14 crops together, and record board types and class counts for each split. For the final test, reset the camera to its marked position and photograph fresh setups.
+\end{enumerate}
+
+The preparation script will crop each small pit, resize it, and pad it to the model input size. Each crop will retain its pit position and parent photo so the predictions can be scored together. I will frame only the board and shells, review photos for identifying details, keep originals in project storage, and strip metadata from submitted images. If I publish the dataset, I will specify its license.
+
+\section{Initial System Concept and Workflow Diagram}
+The player will use a phone browser to open a Streamlit app running on a home PC on the same network. The PC will apply the training crop positions and preprocessing to the uploaded photo, then map each independent prediction back to its pit. Fig.~\ref{fig:workflow} shows the two possible displays.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=4mm,
+  workflow box/.style={draw, rounded corners, align=center, font=\footnotesize,
+               inner sep=3pt, text width=.78\columnwidth},
+  result/.style={workflow box, text width=.36\columnwidth},
+  flow/.style={->, >=stealth}]
+\node[workflow box] (phone) {Player takes an overhead photo and uploads it through the phone browser};
+\node[workflow box, below=of phone] (prep) {Home PC crops the 14 small pits, then resizes, pads, and scales each image};
+\node[workflow box, below=of prep] (cnn) {CNN predicts six, seven, or eight shells for each labeled pit};
+\node[result, below=7mm of cnn, xshift=-.225\columnwidth] (pass) {All pits have a predicted count of seven\\[2pt]\emph{Setup looks correct}};
+\node[result, below=7mm of cnn, xshift=.225\columnwidth] (flag) {Any pit scores six or eight\\[2pt]Mark each with \emph{Add one shell} or \emph{Remove one shell}};
+\draw[flow] (phone) -- (prep);
+\draw[flow] (prep) -- (cnn);
+\draw[flow] (cnn.south) -- ++(0,-3mm) -| (pass.north);
+\draw[flow] (cnn.south) -- ++(0,-3mm) -| (flag.north);
+\end{tikzpicture}
+\caption{From phone upload to the result shown with the board photo on the same Streamlit page.}
+\label{fig:workflow}
+\end{figure}
+
+For example, if the checker predicts six shells at T2, eight at B5, and seven elsewhere, the photo will tell the player to add one shell at T2 and remove one at B5. The player can move a shell from B5 to T2 and take a fresh photo to check the correction.
+
+\begin{thebibliography}{1}
+\bibitem{sungka}
+National Museum of the Philippines, ``Games / Hobbies / Recreation,'' Ethnology Collections. [Online]. Available: {\ttfamily https:/\allowbreak /\allowbreak www.nationalmuseum.gov.ph/\allowbreak our-\allowbreak collections/\allowbreak ethnology/\allowbreak games-\allowbreak hobbies-\allowbreak recreation/\allowbreak }
+
+\bibitem{keras}
+Keras, ``Conv2D layer,'' \emph{Keras 3 API Documentation}. [Online]. Available: {\ttfamily https:/\allowbreak /\allowbreak keras.io/\allowbreak api/\allowbreak layers/\allowbreak convolution\_layers/\allowbreak convolution2d/\allowbreak }
+
+\bibitem{adam}
+D. P. Kingma and J. Ba, ``Adam: A method for stochastic optimization,'' in \emph{Proc. International Conference on Learning Representations}, 2015. [Online]. Available: {\ttfamily https:/\allowbreak /\allowbreak arxiv.org/\allowbreak abs/\allowbreak 1412.6980}
+
+\bibitem{opencv}
+OpenCV, ``Structural analysis and shape descriptors,'' \emph{OpenCV 4.13.0 Documentation}. [Online]. Available: {\ttfamily https:/\allowbreak /\allowbreak docs.opencv.org/\allowbreak 4.13.0/\allowbreak d3/\allowbreak dc0/\allowbreak group\_\_imgproc\_\_shape.html}
+\end{thebibliography}
+
+\end{document}
