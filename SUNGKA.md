@@ -18,6 +18,8 @@ Working idea for a two-week ML/DL mini-project with a live computer vision demo.
 2. Mark each pit that needs attention and tell the player whether to add or remove one shell.
 3. Compare the model with a baseline that counts visible shell shapes on fresh board setups verified by hand. Measure per-pit accuracy, how often the checker gives both correct adjustments without flagging another pit, and how often it flags a correctly set board.
 
+**Scope.** The checker is designed for one shell moved between two small pits. It suggests a correction only when exactly one pit is predicted as six and one as eight. Any other pattern is reported as outside the supported case and the player is asked to recount. It does not claim to diagnose every incorrect board.
+
 ## What the user does
 
 Set up the board, then take or upload **one overhead still photo**. The program checks each small pit against the starting target of seven shells and highlights any discrepancy. For example, “Bottom row, third pit: I count 6 shells. Add 1.” After correcting the setup, the user can take a fresh photo. Each check is independent. Continuous video and move tracking are outside the proposed scope.
@@ -28,9 +30,9 @@ The intended user is someone who wants to check their setup after losing count. 
 
 See the [course specifications](PROJECT-SPECS.md) for the submission requirements, presentation timings, and grading rubric. The proposal is due November 21, the initial model and working prototype are due November 28, and the final presentation and live demonstration are due December 5, 2026.
 
-- **First feasibility check.** Try a shallow board and contrasting shells. Photograph six, seven, and eight shells in one pit across several arrangements. Check whether a person can distinguish the counts in the photos, especially when shells overlap.
+- **First feasibility check (instructor's recommendation).** Before the full CNN, run a small dataset feasibility test on the board: 40 whole-board photos with five pits of six, four of seven and five of eight, under three lightings, three overlap styles and one off-center shot per session. The counts are fixed in advance in `labels.csv`. Train the simple three-class CNN and check whether it separates the three classes on the held-out session s04.
 - **Week one.** Keep one board and camera position fixed. Mark the small pit locations once and exclude the two end stores. Photograph independent arrangements, record the true count in each pit, and crop the pit images. Train a three-class classifier for six, seven, and eight shells. This initial scope covers setup errors of one shell per pit. Keep whole capture sessions together when splitting the dataset.
-- **November 28 checkpoint.** Run an actual board photo through preprocessing and the initial trained classifier in a working prototype. Present preliminary test results, known failure cases, and proposed improvements.
+- **November 28 checkpoint.** Present the working pipeline and the feasibility test results (confusion matrix and per-condition accuracy), known failure cases, the response to the instructor's critique, and proposed improvements.
 - **Week two.** Refine the screen that marks pits to correct. Test on fresh setups. Record per-pit count accuracy, the fraction of misplaced-shell trials where the app identifies both affected pits with no extra flags, and the false-alarm rate on correctly set boards.
 
 ## MSCS mini-project assessment
@@ -47,4 +49,12 @@ If the visibility check passes, this is a suitable two-week MSCS course project.
 
 Start with seven shells in every small pit and run a photo check. Ask a classmate to move one shell between two small pits, then take a second photo. The total number of shells stays the same. The app should identify the pit with six and the pit with eight and suggest the corresponding corrections. Compare its output with a manual count.
 
-Current status is a project proposal. Board selection, photo collection, training, and evaluation are pending.
+## Response to instructor feedback
+
+| Feedback | Change |
+|---|---|
+| A CNN needs enough varied examples; run a small feasibility test first | Added a Stage 1 feasibility test (40 mixed-count board photos) that deliberately varies lighting, overlap and position, with labeled counts (Section 02) |
+| Start with a simpler CNN and establish that it separates the three classes | The three-layer CNN is trained on the feasibility photos first. Complexity is added only if it fails (Section 03) |
+| Clarify that the system targets one shell moved between two pits | Added Scope and Limitations (Section 01) and an "outside the supported case" output (Sections 03 and 04) |
+
+Current status: the board and shells are on hand, and the shot list (`labels.csv`) is ready. Feasibility photos, setup photos, training and evaluation are pending.

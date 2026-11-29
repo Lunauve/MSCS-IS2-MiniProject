@@ -1,0 +1,101 @@
+image,stage,session,split,lighting,overlap,position,note,T1,T2,T3,T4,T5,T6,T7,B1,B2,B3,B4,B5,B6,B7
+board/s01-01.jpg,1,s01,train,daylight,touching,centered,Mixed counts; let the shells settle together naturally,6,8,6,8,8,6,7,7,6,8,8,7,7,6
+board/s01-02.jpg,1,s01,train,daylight,touching,centered,Mixed counts; let the shells settle together naturally,7,7,7,6,7,8,8,8,6,8,6,8,6,6
+board/s01-03.jpg,1,s01,train,daylight,stacked,centered,Mixed counts; pile the shells so some are partly hidden,8,6,8,6,7,8,6,8,6,7,7,8,7,6
+board/s01-04.jpg,1,s01,train,lamp,touching,centered,Mixed counts; let the shells settle together naturally,8,7,6,7,7,6,8,7,6,6,8,8,8,6
+board/s01-05.jpg,1,s01,train,lamp,touching,centered,Mixed counts; let the shells settle together naturally,8,6,7,8,6,6,6,8,7,8,7,7,6,8
+board/s01-06.jpg,1,s01,train,lamp,stacked,centered,Mixed counts; pile the shells so some are partly hidden,8,6,8,7,7,8,8,7,6,7,6,6,6,8
+board/s01-07.jpg,1,s01,train,dim,touching,centered,Mixed counts; let the shells settle together naturally,6,8,6,6,8,6,7,7,8,6,7,8,7,8
+board/s01-08.jpg,1,s01,train,dim,touching,centered,Mixed counts; let the shells settle together naturally,7,6,8,7,8,8,7,7,6,8,6,8,6,6
+board/s01-09.jpg,1,s01,train,dim,stacked,centered,Mixed counts; pile the shells so some are partly hidden,6,6,8,6,7,6,8,6,7,8,7,8,7,8
+board/s01-10.jpg,1,s01,train,lamp,touching,off-center,Mixed counts; let the shells settle together naturally; shift the phone slightly off-center or tilt it,8,6,8,6,6,7,8,7,6,7,6,7,8,8
+board/s01-11.jpg,2,s01,train,daylight,natural,centered,All pits 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7
+board/s01-12.jpg,2,s01,train,daylight,natural,centered,"Start from all 7, move 1 shell from T4 to B6",7,7,7,6,7,7,7,7,7,7,7,7,8,7
+board/s01-13.jpg,2,s01,train,daylight,natural,centered,"Start from all 7, move 1 shell from B5 to B6",7,7,7,7,7,7,7,7,7,7,7,6,8,7
+board/s01-14.jpg,2,s01,train,daylight,natural,centered,"Start from all 7, move 1 shell from B5 to T1",8,7,7,7,7,7,7,7,7,7,7,6,7,7
+board/s01-15.jpg,2,s01,train,daylight,natural,centered,"Start from all 7, move 1 shell from T2 to T1",8,6,7,7,7,7,7,7,7,7,7,7,7,7
+board/s01-16.jpg,2,s01,train,lamp,natural,centered,All pits 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7
+board/s01-17.jpg,2,s01,train,lamp,natural,centered,"Start from all 7, move 1 shell from B2 to T3",7,7,8,7,7,7,7,7,6,7,7,7,7,7
+board/s01-18.jpg,2,s01,train,lamp,natural,centered,"Start from all 7, move 1 shell from T7 to B6",7,7,7,7,7,7,6,7,7,7,7,7,8,7
+board/s01-19.jpg,2,s01,train,lamp,natural,centered,"Start from all 7, move 1 shell from T6 to T2",7,8,7,7,7,6,7,7,7,7,7,7,7,7
+board/s01-20.jpg,2,s01,train,lamp,natural,centered,"Start from all 7, move 1 shell from B1 to B2",7,7,7,7,7,7,7,6,8,7,7,7,7,7
+board/s01-21.jpg,2,s01,train,dim,natural,centered,All pits 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7
+board/s01-22.jpg,2,s01,train,dim,natural,centered,"Start from all 7, move 1 shell from T2 to B6",7,6,7,7,7,7,7,7,7,7,7,7,8,7
+board/s01-23.jpg,2,s01,train,dim,natural,centered,"Start from all 7, move 1 shell from T4 to T7",7,7,7,6,7,7,8,7,7,7,7,7,7,7
+board/s01-24.jpg,2,s01,train,dim,natural,centered,"Start from all 7, move 1 shell from B1 to T1",8,7,7,7,7,7,7,6,7,7,7,7,7,7
+board/s01-25.jpg,2,s01,train,dim,natural,centered,"Start from all 7, move 1 shell from B1 to B7",7,7,7,7,7,7,7,6,7,7,7,7,7,8
+board/s02-01.jpg,1,s02,train,daylight,touching,centered,Mixed counts; let the shells settle together naturally,8,7,7,8,6,6,6,8,7,8,8,7,6,6
+board/s02-02.jpg,1,s02,train,daylight,touching,centered,Mixed counts; let the shells settle together naturally,8,6,7,7,7,8,6,8,6,8,6,8,7,6
+board/s02-03.jpg,1,s02,train,daylight,stacked,centered,Mixed counts; pile the shells so some are partly hidden,8,8,7,6,6,6,7,8,8,7,6,8,7,6
+board/s02-04.jpg,1,s02,train,lamp,touching,centered,Mixed counts; let the shells settle together naturally,6,8,8,6,8,7,6,7,6,8,8,6,7,7
+board/s02-05.jpg,1,s02,train,lamp,touching,centered,Mixed counts; let the shells settle together naturally,6,8,6,8,7,8,6,7,7,6,8,6,8,7
+board/s02-06.jpg,1,s02,train,lamp,stacked,centered,Mixed counts; pile the shells so some are partly hidden,8,8,7,7,6,6,7,6,6,8,6,8,8,7
+board/s02-07.jpg,1,s02,train,dim,touching,centered,Mixed counts; let the shells settle together naturally,6,8,6,7,7,8,6,8,6,8,7,8,6,7
+board/s02-08.jpg,1,s02,train,dim,touching,centered,Mixed counts; let the shells settle together naturally,8,6,7,6,8,6,8,7,6,8,6,7,8,7
+board/s02-09.jpg,1,s02,train,dim,stacked,centered,Mixed counts; pile the shells so some are partly hidden,7,6,8,7,8,6,7,7,8,6,8,6,6,8
+board/s02-10.jpg,1,s02,train,lamp,touching,off-center,Mixed counts; let the shells settle together naturally; shift the phone slightly off-center or tilt it,7,7,8,6,8,6,6,6,8,8,7,7,6,8
+board/s02-11.jpg,2,s02,train,daylight,natural,centered,All pits 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7
+board/s02-12.jpg,2,s02,train,daylight,natural,centered,"Start from all 7, move 1 shell from T2 to B2",7,6,7,7,7,7,7,7,8,7,7,7,7,7
+board/s02-13.jpg,2,s02,train,daylight,natural,centered,"Start from all 7, move 1 shell from B4 to T7",7,7,7,7,7,7,8,7,7,7,6,7,7,7
+board/s02-14.jpg,2,s02,train,daylight,natural,centered,"Start from all 7, move 1 shell from B2 to B1",7,7,7,7,7,7,7,8,6,7,7,7,7,7
+board/s02-15.jpg,2,s02,train,daylight,natural,centered,"Start from all 7, move 1 shell from B1 to T7",7,7,7,7,7,7,8,6,7,7,7,7,7,7
+board/s02-16.jpg,2,s02,train,lamp,natural,centered,All pits 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7
+board/s02-17.jpg,2,s02,train,lamp,natural,centered,"Start from all 7, move 1 shell from T7 to T1",8,7,7,7,7,7,6,7,7,7,7,7,7,7
+board/s02-18.jpg,2,s02,train,lamp,natural,centered,"Start from all 7, move 1 shell from T1 to B7",6,7,7,7,7,7,7,7,7,7,7,7,7,8
+board/s02-19.jpg,2,s02,train,lamp,natural,centered,"Start from all 7, move 1 shell from B1 to B5",7,7,7,7,7,7,7,6,7,7,7,8,7,7
+board/s02-20.jpg,2,s02,train,lamp,natural,centered,"Start from all 7, move 1 shell from T3 to B3",7,7,6,7,7,7,7,7,7,8,7,7,7,7
+board/s02-21.jpg,2,s02,train,dim,natural,centered,All pits 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7
+board/s02-22.jpg,2,s02,train,dim,natural,centered,"Start from all 7, move 1 shell from B2 to T4",7,7,7,8,7,7,7,7,6,7,7,7,7,7
+board/s02-23.jpg,2,s02,train,dim,natural,centered,"Start from all 7, move 1 shell from T3 to T7",7,7,6,7,7,7,8,7,7,7,7,7,7,7
+board/s02-24.jpg,2,s02,train,dim,natural,centered,"Start from all 7, move 1 shell from T6 to T7",7,7,7,7,7,6,8,7,7,7,7,7,7,7
+board/s02-25.jpg,2,s02,train,dim,natural,centered,"Start from all 7, move 1 shell from B4 to B6",7,7,7,7,7,7,7,7,7,7,6,7,8,7
+board/s03-01.jpg,1,s03,validation,daylight,touching,centered,Mixed counts; let the shells settle together naturally,6,6,7,8,7,7,8,8,8,7,6,6,8,6
+board/s03-02.jpg,1,s03,validation,daylight,touching,centered,Mixed counts; let the shells settle together naturally,7,6,8,6,6,6,7,8,7,8,7,8,8,6
+board/s03-03.jpg,1,s03,validation,daylight,stacked,centered,Mixed counts; pile the shells so some are partly hidden,6,8,7,8,6,6,8,7,6,7,7,8,6,8
+board/s03-04.jpg,1,s03,validation,lamp,touching,centered,Mixed counts; let the shells settle together naturally,7,6,6,8,8,7,6,7,6,8,7,8,8,6
+board/s03-05.jpg,1,s03,validation,lamp,touching,centered,Mixed counts; let the shells settle together naturally,6,6,8,7,6,7,8,8,8,6,7,7,6,8
+board/s03-06.jpg,1,s03,validation,lamp,stacked,centered,Mixed counts; pile the shells so some are partly hidden,8,7,8,6,8,6,8,7,6,6,8,7,7,6
+board/s03-07.jpg,1,s03,validation,dim,touching,centered,Mixed counts; let the shells settle together naturally,7,7,6,8,8,6,6,7,6,8,8,7,8,6
+board/s03-08.jpg,1,s03,validation,dim,touching,centered,Mixed counts; let the shells settle together naturally,8,7,8,8,6,8,6,7,7,7,6,8,6,6
+board/s03-09.jpg,1,s03,validation,dim,stacked,centered,Mixed counts; pile the shells so some are partly hidden,8,6,7,6,6,7,8,6,8,8,7,6,7,8
+board/s03-10.jpg,1,s03,validation,lamp,touching,off-center,Mixed counts; let the shells settle together naturally; shift the phone slightly off-center or tilt it,6,8,8,7,8,6,8,6,6,7,7,6,7,8
+board/s03-11.jpg,2,s03,validation,daylight,natural,centered,All pits 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7
+board/s03-12.jpg,2,s03,validation,daylight,natural,centered,"Start from all 7, move 1 shell from B4 to T6",7,7,7,7,7,8,7,7,7,7,6,7,7,7
+board/s03-13.jpg,2,s03,validation,daylight,natural,centered,"Start from all 7, move 1 shell from T3 to B6",7,7,6,7,7,7,7,7,7,7,7,7,8,7
+board/s03-14.jpg,2,s03,validation,daylight,natural,centered,"Start from all 7, move 1 shell from B6 to B2",7,7,7,7,7,7,7,7,8,7,7,7,6,7
+board/s03-15.jpg,2,s03,validation,daylight,natural,centered,"Start from all 7, move 1 shell from T2 to B4",7,6,7,7,7,7,7,7,7,7,8,7,7,7
+board/s03-16.jpg,2,s03,validation,lamp,natural,centered,All pits 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7
+board/s03-17.jpg,2,s03,validation,lamp,natural,centered,"Start from all 7, move 1 shell from T2 to B6",7,6,7,7,7,7,7,7,7,7,7,7,8,7
+board/s03-18.jpg,2,s03,validation,lamp,natural,centered,"Start from all 7, move 1 shell from B1 to B2",7,7,7,7,7,7,7,6,8,7,7,7,7,7
+board/s03-19.jpg,2,s03,validation,lamp,natural,centered,"Start from all 7, move 1 shell from B4 to B6",7,7,7,7,7,7,7,7,7,7,6,7,8,7
+board/s03-20.jpg,2,s03,validation,lamp,natural,centered,"Start from all 7, move 1 shell from T6 to T1",8,7,7,7,7,6,7,7,7,7,7,7,7,7
+board/s03-21.jpg,2,s03,validation,dim,natural,centered,All pits 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7
+board/s03-22.jpg,2,s03,validation,dim,natural,centered,"Start from all 7, move 1 shell from T7 to T2",7,8,7,7,7,7,6,7,7,7,7,7,7,7
+board/s03-23.jpg,2,s03,validation,dim,natural,centered,"Start from all 7, move 1 shell from T6 to T7",7,7,7,7,7,6,8,7,7,7,7,7,7,7
+board/s03-24.jpg,2,s03,validation,dim,natural,centered,"Start from all 7, move 1 shell from B6 to T6",7,7,7,7,7,8,7,7,7,7,7,7,6,7
+board/s03-25.jpg,2,s03,validation,dim,natural,centered,"Start from all 7, move 1 shell from B2 to T3",7,7,8,7,7,7,7,7,6,7,7,7,7,7
+board/s04-01.jpg,1,s04,test,daylight,touching,centered,Mixed counts; let the shells settle together naturally,7,8,6,6,7,8,8,7,8,6,8,6,7,6
+board/s04-02.jpg,1,s04,test,daylight,touching,centered,Mixed counts; let the shells settle together naturally,8,6,8,8,7,6,8,6,7,7,7,8,6,6
+board/s04-03.jpg,1,s04,test,daylight,stacked,centered,Mixed counts; pile the shells so some are partly hidden,8,8,6,7,6,8,8,6,7,6,7,8,7,6
+board/s04-04.jpg,1,s04,test,lamp,touching,centered,Mixed counts; let the shells settle together naturally,6,7,8,7,6,6,7,8,6,8,6,7,8,8
+board/s04-05.jpg,1,s04,test,lamp,touching,centered,Mixed counts; let the shells settle together naturally,6,8,8,6,7,7,6,6,7,6,8,8,8,7
+board/s04-06.jpg,1,s04,test,lamp,stacked,centered,Mixed counts; pile the shells so some are partly hidden,6,8,7,6,8,6,8,7,8,8,7,7,6,6
+board/s04-07.jpg,1,s04,test,dim,touching,centered,Mixed counts; let the shells settle together naturally,8,8,8,7,6,6,6,8,7,6,8,7,6,7
+board/s04-08.jpg,1,s04,test,dim,touching,centered,Mixed counts; let the shells settle together naturally,6,7,6,7,7,8,8,7,6,6,8,8,6,8
+board/s04-09.jpg,1,s04,test,dim,stacked,centered,Mixed counts; pile the shells so some are partly hidden,6,8,6,6,7,8,8,8,8,7,6,6,7,7
+board/s04-10.jpg,1,s04,test,lamp,touching,off-center,Mixed counts; let the shells settle together naturally; shift the phone slightly off-center or tilt it,7,6,6,8,7,6,8,6,7,6,8,8,8,7
+board/s04-11.jpg,2,s04,test,daylight,natural,centered,All pits 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7
+board/s04-12.jpg,2,s04,test,daylight,natural,centered,"Start from all 7, move 1 shell from B2 to T1",8,7,7,7,7,7,7,7,6,7,7,7,7,7
+board/s04-13.jpg,2,s04,test,daylight,natural,centered,"Start from all 7, move 1 shell from B7 to B1",7,7,7,7,7,7,7,8,7,7,7,7,7,6
+board/s04-14.jpg,2,s04,test,daylight,natural,centered,"Start from all 7, move 1 shell from T6 to T5",7,7,7,7,8,6,7,7,7,7,7,7,7,7
+board/s04-15.jpg,2,s04,test,daylight,natural,centered,"Start from all 7, move 1 shell from T3 to B4",7,7,6,7,7,7,7,7,7,7,8,7,7,7
+board/s04-16.jpg,2,s04,test,lamp,natural,centered,All pits 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7
+board/s04-17.jpg,2,s04,test,lamp,natural,centered,"Start from all 7, move 1 shell from T7 to T5",7,7,7,7,8,7,6,7,7,7,7,7,7,7
+board/s04-18.jpg,2,s04,test,lamp,natural,centered,"Start from all 7, move 1 shell from T4 to B1",7,7,7,6,7,7,7,8,7,7,7,7,7,7
+board/s04-19.jpg,2,s04,test,lamp,natural,centered,"Start from all 7, move 1 shell from T3 to B1",7,7,6,7,7,7,7,8,7,7,7,7,7,7
+board/s04-20.jpg,2,s04,test,lamp,natural,centered,"Start from all 7, move 1 shell from T2 to T5",7,6,7,7,8,7,7,7,7,7,7,7,7,7
+board/s04-21.jpg,2,s04,test,dim,natural,centered,All pits 7,7,7,7,7,7,7,7,7,7,7,7,7,7,7
+board/s04-22.jpg,2,s04,test,dim,natural,centered,"Start from all 7, move 1 shell from B3 to B7",7,7,7,7,7,7,7,7,7,6,7,7,7,8
+board/s04-23.jpg,2,s04,test,dim,natural,centered,"Start from all 7, move 1 shell from B2 to T3",7,7,8,7,7,7,7,7,6,7,7,7,7,7
+board/s04-24.jpg,2,s04,test,dim,natural,centered,"Start from all 7, move 1 shell from B4 to B1",7,7,7,7,7,7,7,8,7,7,6,7,7,7
+board/s04-25.jpg,2,s04,test,dim,natural,centered,"Start from all 7, move 1 shell from B6 to T1",8,7,7,7,7,7,7,7,7,7,7,7,6,7

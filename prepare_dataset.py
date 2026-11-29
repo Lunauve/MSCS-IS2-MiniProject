@@ -1,4 +1,4 @@
-"""Prepare hand-labeled sungka board photos. See 02-dataset-preparation.md."""
+"""Prepare hand-labeled sungka board photos. See 02-initial-dataset-source-and-acquisition-plan.md."""
 
 import argparse
 import csv
@@ -12,9 +12,10 @@ from PIL import Image, ImageOps
 
 
 PITS = [f"{row}{i}" for row in ("T", "B") for i in range(1, 8)]
+CONDITIONS = ("lighting", "overlap", "position")
 
 
-def prepare(manifest, calibration, output):
+def prepare(manifest, calibration, output, only_stage=None):
     if output.exists():
         raise ValueError(f"Choose a new output directory: {output}")
     sessions = json.loads(calibration.read_text(encoding="utf-8-sig"))
@@ -32,8 +33,13 @@ def prepare(manifest, calibration, output):
             if not required.issubset(boards.fieldnames or []):
                 raise ValueError("Missing required manifest columns")
             pits = csv.writer(dst)
-            pits.writerow(["image", "session", "board", "split", "pit", "count"])
-            for board, row in enumerate(boards, start=1):
+            conditions = [c for c in CONDITIONS if c in boards.fieldnames]
+            pits.writerow(["image", "session", "board", "split", "pit", "count", *conditions])
+            board = 0
+            for row in boards:
+                if only_stage and row.get("stage") != only_stage:
+                    continue
+                board += 1
                 session = row["session"]
                 split = row["split"]
                 if not session or split not in {"train", "validation", "test"}:
@@ -41,7 +47,7 @@ def prepare(manifest, calibration, output):
                 if splits.setdefault(session, split) != split:
                     raise ValueError(f"Session {session} spans multiple splits")
                 counts = [int(row[pit]) for pit in PITS]
-                if sorted(counts) not in ([7] * 14, [6] + [7] * 12 + [8]):
+                if not set(counts) <= {6, 7, 8} or sum(counts) != 98:
                     raise ValueError(f"Board {board}: recheck the recorded counts")
                 config = sessions[session]
                 with Image.open(manifest.parent / row["image"]) as source:
@@ -61,7 +67,8 @@ def prepare(manifest, calibration, output):
                     tile.info.clear()
                     filename = f"{board:05d}_{pit}.png"
                     tile.save(stage / filename)
-                    pits.writerow([filename, session, board, split, pit, count])
+                    pits.writerow([filename, session, board, split, pit, count,
+                                   *(row[c] for c in conditions)])
         if not seen:
             raise ValueError("The manifest contains no photos")
         stage.rename(output)
@@ -75,5 +82,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("manifest", "calibration", "output"):
         parser.add_argument(argument, type=Path)
+    parser.add_argument("--stage", choices=("1", "2"), help="prepare only the rows of this stage")
     args = parser.parse_args()
-    prepare(args.manifest, args.calibration, args.output)
+    prepare(args.manifest, args.calibration, args.output, args.stage)

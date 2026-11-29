@@ -23,3 +23,12 @@ Develop and evaluate a photo-based checker that identifies one-shell setup error
 1. Train a model to classify each small pit in a board photo as containing six, seven, or eight shells. Exclude the two end stores from the check.
 2. Mark each pit that needs attention and tell the player whether to add or remove one shell.
 3. Compare the model with a baseline that counts visible shell shapes on fresh board setups verified by hand. Measure per-pit accuracy, how often the checker gives both correct adjustments without flagging another pit, and how often it flags a correctly set board.
+
+## Scope and Limitations
+
+The checker is designed around one specific error: **a single shell moved from one small pit to another** on an otherwise correct board. It is not a general diagnosis tool for every possible incorrect configuration.
+
+- The model knows only three classes: six, seven and eight. A pit holding five, nine or any other count is outside what it can recognize, and it will still be assigned one of the three classes.
+- The checker suggests a correction only when the predictions match the supported case: every pit is seven, or exactly one pit is six and exactly one pit is eight. Any other pattern, such as two pits at six or a six with no matching eight, is reported as "outside the supported case, please recount by hand" instead of a guessed fix.
+- The end stores, game positions during play and errors that involve more than one shell are excluded.
+- Results apply to one board and one set of shells photographed from a fixed overhead position.
