@@ -1,12 +1,16 @@
-"""Mark the 14 small pits on one board photo of a session. See 02-initial-dataset-source-and-acquisition-plan.md.
+"""Mark the 14 small pits on the reference board photo. See 02-initial-dataset-source-and-acquisition-plan.md.
+
+Every other photo is aligned to this reference before cropping (prepare_dataset.py), so the
+boxes are marked once for the whole dataset. Choose a sharp, straight-on, well-lit photo.
 
 A window opens for each pit in the order T1..T7 (top row, left to right), then B1..B7.
 Drag a box around the pit and press Enter. Press c to redo the current box.
-The boxes are saved to calibration.json under the session name, with a preview image.
+The boxes are saved to calibration.json with the reference photo's path, plus a preview image.
 """
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import cv2
@@ -17,7 +21,7 @@ from PIL import Image, ImageOps
 PITS = [f"{row}{i}" for row in ("T", "B") for i in range(1, 8)]
 
 
-def calibrate(photo_path, session, calibration):
+def calibrate(photo_path, calibration):
     with Image.open(photo_path) as source:
         photo = cv2.cvtColor(np.asarray(ImageOps.exif_transpose(source).convert("RGB")),
                              cv2.COLOR_RGB2BGR)
@@ -36,19 +40,18 @@ def calibrate(photo_path, session, calibration):
         cv2.rectangle(shown, (x, y), (x + w, y + h), (0, 255, 0), 2)
         cv2.putText(shown, pit, (x + 4, y + 22), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
 
-    sessions = json.loads(calibration.read_text(encoding="utf-8")) if calibration.exists() else {}
-    sessions[session] = {"size": [width, height], **boxes}
-    calibration.write_text(json.dumps(sessions, indent=1), encoding="utf-8")
-    preview = calibration.with_name(f"calibration-{session}.jpg")
+    reference = Path(os.path.relpath(photo_path.resolve(), calibration.resolve().parent)).as_posix()
+    calibration.write_text(json.dumps({"reference": reference, "size": [width, height], **boxes},
+                                      indent=1), encoding="utf-8")
+    preview = calibration.with_name("calibration-reference.jpg")
     cv2.imwrite(str(preview), shown)
-    print(f"Saved {session} to {calibration}. Check the boxes in {preview}.")
+    print(f"Saved the reference boxes to {calibration}. Check them in {preview}.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("photo", type=Path, help="any board photo from the session")
-    parser.add_argument("session", help="session name, for example s01")
+    parser.add_argument("photo", type=Path, help="the reference board photo")
     parser.add_argument("--calibration", type=Path, default=Path("calibration.json"))
     args = parser.parse_args()
-    calibrate(args.photo, args.session, args.calibration)
+    calibrate(args.photo, args.calibration)

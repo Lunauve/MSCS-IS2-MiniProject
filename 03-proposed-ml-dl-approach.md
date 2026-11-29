@@ -10,7 +10,7 @@
 
 **Training and model selection.** Train on pit crops from the training sessions using Adam and weighted cross-entropy. Compute class weights from the training labels in inverse proportion to their frequencies. A board with a misplaced shell still contains 12 correctly filled pits, so an unweighted loss would give most of its influence to seven-shell examples. After each epoch, measure macro-F1 on the validation sessions and keep the weights from the best epoch. Macro-F1 gives the six-, seven- and eight-shell classes equal weight when selecting the model.
 
-**Checking a board.** Apply the same orientation, cropping and scaling steps to a new overhead photo. Classify the 14 small pits, keeping each prediction paired with its row and pit number. The system is built for one shell moved between two pits, so it applies one of three decision rules to the 14 predictions:
+**Checking a board.** Apply the same alignment, cropping and scaling steps to a new overhead photo. Classify the 14 small pits, keeping each prediction paired with its row and pit number. The system is built for one shell moved between two pits, so it applies one of three decision rules to the 14 predictions:
 
 | Predicted pattern | Output |
 |---|---|
@@ -33,4 +33,4 @@ The third rule stops the checker from inventing a fix for a configuration it was
 
 Review misclassified pit images alongside their verified counts, especially where shells overlap. A fully hidden shell may leave no visible cue in an overhead photo. Training and testing are pending, so performance on this board remains an open question. The Stage 1 feasibility test answers the first question: whether a pit crop from a whole-board photo carries enough information to separate the three classes.
 
-**Implementation.** `calibrate.py` marks the 14 pit boxes for each session, `name_photos.py` gives the phone photos their planned names, `prepare_dataset.py` crops and pads the pits (`--stage 1` for the feasibility test), and `train_checker.py` trains the CNN and the OpenCV baseline and prints the measures above.
+**Implementation.** `calibrate.py` marks the 14 pit boxes once on a reference board photo, `name_photos.py` gives the phone photos their planned names, `prepare_dataset.py` aligns each photo to the reference (SIFT features and a RANSAC homography), then crops and pads the pits (`--stage 1` for the feasibility test), and `train_checker.py` trains the CNN and the OpenCV baseline and prints the measures above.

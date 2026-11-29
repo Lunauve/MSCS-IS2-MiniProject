@@ -5,6 +5,7 @@ Step-by-step guide for photographing the sungka dataset. The reasoning behind it
 ## The key idea
 
 - Every photo shows the **whole board**. Do not photograph single pits. The scripts cut out the 14 small pits, so the training images look exactly like what the app will see.
+- **No tripod needed.** Photos are taken by hand. `prepare_dataset.py` aligns every photo to one reference photo before cutting out the pits, so the board may sit in a slightly different place in each shot.
 - `labels.csv` is the **shot list**. Each row is one photo and already says how many shells go in each pit, plus the lighting and arrangement. Follow it row by row.
 - Every board uses all 98 shells, and every pit holds 6, 7 or 8.
 
@@ -22,14 +23,13 @@ Step-by-step guide for photographing the sungka dataset. The reasoning behind it
 ## Setup (once)
 
 1. **Phone camera:** set it to JPG. On an iPhone: Settings → Camera → Formats → *Most Compatible*. No zoom, flash off.
-2. **Overhead mount:** place the phone **directly above** the board, for example on two stacks of books with a ruler across them, or a phone tripod. The whole board must be in frame.
+2. **Hold the phone roughly overhead:** the whole board, including both end stores, must be in frame. Small shifts, zoom changes and tilt are fine.
 3. **Orientation:** keep the board horizontal in the photo.
    - **Top row** = the row at the top of the photo, pits **T1–T7 from left to right**.
    - **Bottom row** = **B1–B7 from left to right**.
    - The two big end stores are ignored.
-4. **Marking:** tape the board corners and the phone/stand position.
-5. Open `labels.csv` in Excel so you can read the rows.
-6. Install the requirements once: `python -m pip install -r requirements.txt`
+4. Open `labels.csv` in Excel so you can read the rows.
+5. Install the requirements once: `python -m pip install -r requirements.txt`
 
 ## Stage 1: Feasibility test (40 photos)
 
@@ -46,24 +46,22 @@ Repeat for each session: **s01, s02, s03, s04**.
      - *daylight*: window light, lamp off
      - *lamp*: lamp on
      - *dim*: curtains closed, lights low
-   - [ ] For row 10 (*off-center*), shift or tilt the phone slightly.
-   - [ ] Take **one** photo. If it's blurry, **delete it on the phone** and retake it, so the photo order matches the list.
-3. Copy the session's 10 photos into a folder, e.g. `phone/s01/`, then run:
-   ```
-   python name_photos.py phone/s01 s01 --stage 1
-   python calibrate.py board/s01-01.jpg s01
-   ```
-   `calibrate.py` opens the photo. Drag a box around each pit when asked (T1…T7, then B1…B7) and press **Enter** after each one. Press **c** to redo a box. Check the preview image `calibration-s01.jpg` afterward.
+   - [ ] For row 10 (*off-center*), shift or tilt the phone noticeably.
+   - [ ] Take the photos for the row (s01 used **5 shots per row**). If one is blurry, **delete it on the phone** and retake it.
+3. Copy the session's photos into its own folder, e.g. `dataset/IS2-Dataset-S02/`, and name them after their row: `s02-01-1.jpg` … `s02-01-5.jpg` (or `s02-01.jpg` for a single shot).
+
+**Reference calibration (already done).** The 14 pit boxes are marked once, on the reference photo `dataset/IS2-Dataset-S01/s01-01-1.jpg`, and saved in `calibration.json`. You do not need to calibrate each session. To redo it, run `python calibrate.py dataset/IS2-Dataset-S01/s01-01-1.jpg`, drag a box around each pit when asked (T1…T7, then B1…B7), press **Enter** after each one (**c** redoes a box), and check `calibration-reference.jpg`.
 
 **Tips**
 - Daylight shots need daylight, so do the daylight rows while it's light out.
 - To change a board to the next pattern, adjust only the pits whose count changes. Each session takes about 30–45 minutes.
 
-When all four sessions are done, run:
+When all four sessions are done, run (list every session folder after `--photos`):
 ```
-python prepare_dataset.py labels.csv calibration.json prepared-stage1 --stage 1
-python train_checker.py prepared-stage1
+python prepare_dataset.py labels.csv calibration.json dataset/prepared-stage1 --stage 1 --photos dataset/IS2-Dataset-S01 dataset/IS2-Dataset-S02 dataset/IS2-Dataset-S03 dataset/IS2-Dataset-S04
+python train_checker.py dataset/prepared-stage1
 ```
+**Before training, open `check/sheet-*.jpg` in the output folder.** It shows every aligned board with the 14 boxes. Every box must sit on its pit. Photos that could not be aligned are skipped and listed in `rejected.csv`; retake them if there are many.
 Screenshot the **confusion matrix** and the **By lighting / overlap / position** results. This is the feasibility evidence for the professor.
 
 **Decision:** if 6, 7 and 8 are mostly correct on s04, continue to Stage 2. If one condition fails badly (for example *dim* or *stacked*), report it and fix the setup for Stage 2, for example by always using the lamp.
@@ -72,7 +70,7 @@ Screenshot the **confusion matrix** and the **By lighting / overlap / position**
 
 For shots marked `natural`, place the listed count in each pit and leave the shells as they settle. Touching or partial overlap is fine.
 
-For each session, follow rows `sXX-11` → `sXX-25`. Doing this right after Stage 1 in the same setup lets you reuse the calibration. Otherwise, set the session up again and re-run `calibrate.py`.
+For each session, follow rows `sXX-11` → `sXX-25`, in the same sitting as Stage 1. The reference calibration applies to every session.
 
 1. Start from **7 shells in every pit** and take that photo.
 2. For each "Start from all 7, move 1 shell from X to Y" row:
@@ -82,26 +80,26 @@ For each session, follow rows `sXX-11` → `sXX-25`. Doing this right after Stag
 3. Before each photo, lift and drop the shells in every pit, keeping each pit's count, so the arrangement changes.
 4. The lighting changes every 5 photos (daylight → lamp → dim).
 
-Then copy the photos and run:
+Then copy and name the photos as in Stage 1 and run:
 ```
-python name_photos.py phone/s01-stage2 s01 --stage 2
-python prepare_dataset.py labels.csv calibration.json prepared-all
-python train_checker.py prepared-all
+python prepare_dataset.py labels.csv calibration.json dataset/prepared-all --photos dataset/IS2-Dataset-S01 dataset/IS2-Dataset-S02 dataset/IS2-Dataset-S03 dataset/IS2-Dataset-S04
+python train_checker.py dataset/prepared-all
 ```
 This trains on both stages. It reports per-pit accuracy plus the **successful correction rate**, **false-alarm rate** and **unsupported-pattern rate**.
 
 ## Rules that matter most
 
 - **Recount before every photo.** If what's on the board differs from the row, fix the row in `labels.csv` before moving on.
-- **Keep photo order = shot list order.** Delete retakes on the phone.
-- **Never mix sessions.** Each session is its own camera setup and its own calibration.
+- **Name every photo after its row** (`s01-01-1.jpg`). Delete retakes on the phone.
+- **Never mix sessions.** Each session is its own folder and its own split.
+- **Whole board in frame**, board horizontal, T1 at the top left.
 - **Don't tune on s04.** It is the test set.
 
 ## Progress checklist
 
-| Session | Stage 1 photos | Calibrated | Stage 2 photos |
+| Session | Stage 1 photos | Stage 2 photos | Aligned and checked |
 |---|---|---|---|
-| s01 | [ ] | [ ] | [ ] |
+| s01 | [x] (9 of 10 rows, no s01-10) | [x] | [x] |
 | s02 | [ ] | [ ] | [ ] |
 | s03 | [ ] | [ ] | [ ] |
 | s04 | [ ] | [ ] | [ ] |
