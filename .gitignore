@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Trained models (rebuild with train_checker.py)
+*.keras
+
+# Pilot crops are copies of dataset/prepared-s01/pits; pits.csv keeps the split
+dataset/pilot-s01/pits/
+
+# Scratch folders
+verify-*/
+tmp*/
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Office lock files and OS clutter
+~$*
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Untracked on purpose: re-downloadable tool and rebuildable crops
+tectonic.exe
+dataset/prepared-*/

@@ -36,23 +36,29 @@ def load(prepared):
     return data
 
 
-def build_model():
+def build_model(augment=True, extra_block=False):
     import keras
     from keras import layers
 
-    return keras.Sequential([
-        keras.Input((128, 128, 3)),
-        # The count does not depend on orientation, small shifts, or lighting.
+    # The count does not depend on orientation, small shifts, or lighting.
+    augmentation = [
         layers.RandomFlip("horizontal_and_vertical"),
         layers.RandomRotation(0.5, fill_mode="constant"),
         layers.RandomTranslation(0.05, 0.05, fill_mode="constant"),
         layers.RandomBrightness(0.2, value_range=(0, 1)),
         layers.RandomContrast(0.2, value_range=(0, 1)),
+    ] if augment else []
+    return keras.Sequential([
+        keras.Input((128, 128, 3)),
+        *augmentation,
         layers.Conv2D(16, 3, activation="relu", padding="same"),
         layers.MaxPooling2D(2),
         layers.Conv2D(32, 3, activation="relu", padding="same"),
         layers.MaxPooling2D(2),
         layers.Conv2D(64, 3, activation="relu", padding="same"),
+        # A fourth block widens each feature's view to about one whole shell.
+        *([layers.MaxPooling2D(2), layers.Conv2D(128, 3, activation="relu", padding="same")]
+          if extra_block else []),
         layers.GlobalAveragePooling2D(),
         layers.Dense(len(COUNTS), activation="softmax"),
     ])
@@ -165,7 +171,7 @@ def report(name, rows, true, predicted):
         print(f"Unsupported-pattern rate: {unsupported}/{scored}")
 
 
-def main(prepared, model_path, epochs, seed):
+def main(prepared, model_path, epochs, seed, augment, extra_block):
     import keras
 
     class KeepBestMacroF1(keras.callbacks.Callback):
@@ -194,7 +200,7 @@ def main(prepared, model_path, epochs, seed):
     class_weight = {i: len(train_y) / (len(COUNTS) * f) for i, f in enumerate(frequency)}
     print("Training pits per class:", dict(zip(COUNTS, frequency.tolist())))
 
-    model = build_model()
+    model = build_model(augment, extra_block)
     model.compile(optimizer="adam", loss="sparse_categorical_crossentropy")
     model.fit(
         train_x, train_classes,
@@ -236,5 +242,9 @@ if __name__ == "__main__":
     parser.add_argument("--model", type=Path, default=Path("sungka-checker.keras"))
     parser.add_argument("--epochs", type=int, default=60)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--no-augment", dest="augment", action="store_false",
+                        help="train without flips, rotations, shifts and brightness changes")
+    parser.add_argument("--extra-block", action="store_true",
+                        help="add a fourth convolutional block (128 filters) before pooling")
     args = parser.parse_args()
-    main(args.prepared, args.model, args.epochs, args.seed)
+    main(args.prepared, args.model, args.epochs, args.seed, args.augment, args.extra_block)
