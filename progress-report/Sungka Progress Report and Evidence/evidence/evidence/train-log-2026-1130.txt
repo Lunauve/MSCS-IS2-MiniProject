@@ -1,0 +1,654 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796007654.924140   19116 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796007658.648813   19116 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796007661.392209   19116 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+Training pits per class: {6: 180, 7: 690, 8: 180}
+Epoch 1/200
+epoch 1: validation macro-F1 0.044
+33/33 - 4s - 133ms/step - loss: 1.1019
+Epoch 2/200
+epoch 2: validation macro-F1 0.044
+33/33 - 3s - 84ms/step - loss: 1.0989
+Epoch 3/200
+epoch 3: validation macro-F1 0.060
+33/33 - 3s - 87ms/step - loss: 1.0987
+Epoch 4/200
+epoch 4: validation macro-F1 0.044
+33/33 - 3s - 79ms/step - loss: 1.0996
+Epoch 5/200
+epoch 5: validation macro-F1 0.044
+33/33 - 2s - 75ms/step - loss: 1.0988
+Epoch 6/200
+epoch 6: validation macro-F1 0.115
+33/33 - 2s - 75ms/step - loss: 1.0987
+Epoch 7/200
+epoch 7: validation macro-F1 0.044
+33/33 - 3s - 76ms/step - loss: 1.0988
+Epoch 8/200
+epoch 8: validation macro-F1 0.044
+33/33 - 2s - 75ms/step - loss: 1.0987
+Epoch 9/200
+epoch 9: validation macro-F1 0.045
+33/33 - 3s - 76ms/step - loss: 1.0986
+Epoch 10/200
+epoch 10: validation macro-F1 0.044
+33/33 - 3s - 79ms/step - loss: 1.1015
+Epoch 11/200
+epoch 11: validation macro-F1 0.044
+33/33 - 2s - 75ms/step - loss: 1.0990
+Epoch 12/200
+epoch 12: validation macro-F1 0.044
+33/33 - 2s - 75ms/step - loss: 1.0987
+Epoch 13/200
+epoch 13: validation macro-F1 0.044
+33/33 - 3s - 77ms/step - loss: 1.0987
+Epoch 14/200
+epoch 14: validation macro-F1 0.044
+33/33 - 2s - 74ms/step - loss: 1.0987
+Epoch 15/200
+epoch 15: validation macro-F1 0.044
+33/33 - 2s - 74ms/step - loss: 1.0988
+Epoch 16/200
+epoch 16: validation macro-F1 0.044
+33/33 - 3s - 76ms/step - loss: 1.0993
+Epoch 17/200
+epoch 17: validation macro-F1 0.044
+33/33 - 2s - 73ms/step - loss: 1.0987
+Epoch 18/200
+epoch 18: validation macro-F1 0.044
+33/33 - 3s - 76ms/step - loss: 1.0986
+Epoch 19/200
+epoch 19: validation macro-F1 0.044
+33/33 - 3s - 78ms/step - loss: 1.0986
+Epoch 20/200
+epoch 20: validation macro-F1 0.078
+33/33 - 3s - 76ms/step - loss: 1.0987
+Epoch 21/200
+epoch 21: validation macro-F1 0.063
+33/33 - 3s - 87ms/step - loss: 1.0989
+Epoch 22/200
+epoch 22: validation macro-F1 0.099
+33/33 - 3s - 76ms/step - loss: 1.0982
+Epoch 23/200
+epoch 23: validation macro-F1 0.044
+33/33 - 3s - 79ms/step - loss: 1.0990
+Epoch 24/200
+epoch 24: validation macro-F1 0.045
+33/33 - 2s - 75ms/step - loss: 1.0984
+Epoch 25/200
+epoch 25: validation macro-F1 0.048
+33/33 - 2s - 73ms/step - loss: 1.0985
+Epoch 26/200
+epoch 26: validation macro-F1 0.051
+33/33 - 2s - 76ms/step - loss: 1.0982
+Epoch 27/200
+epoch 27: validation macro-F1 0.065
+33/33 - 3s - 78ms/step - loss: 1.0986
+Epoch 28/200
+epoch 28: validation macro-F1 0.080
+33/33 - 3s - 90ms/step - loss: 1.0982
+Epoch 29/200
+epoch 29: validation macro-F1 0.107
+33/33 - 3s - 87ms/step - loss: 1.0973
+Epoch 30/200
+epoch 30: validation macro-F1 0.044
+33/33 - 3s - 76ms/step - loss: 1.0979
+Epoch 31/200
+epoch 31: validation macro-F1 0.044
+33/33 - 3s - 77ms/step - loss: 1.0974
+Epoch 32/200
+epoch 32: validation macro-F1 0.045
+33/33 - 2s - 74ms/step - loss: 1.0986
+Epoch 33/200
+epoch 33: validation macro-F1 0.065
+33/33 - 2s - 75ms/step - loss: 1.0960
+Epoch 34/200
+epoch 34: validation macro-F1 0.044
+33/33 - 3s - 77ms/step - loss: 1.0982
+Epoch 35/200
+epoch 35: validation macro-F1 0.044
+33/33 - 3s - 83ms/step - loss: 1.0958
+Epoch 36/200
+epoch 36: validation macro-F1 0.044
+33/33 - 3s - 79ms/step - loss: 1.1005
+Epoch 37/200
+epoch 37: validation macro-F1 0.044
+33/33 - 3s - 79ms/step - loss: 1.0972
+Epoch 38/200
+epoch 38: validation macro-F1 0.049
+33/33 - 3s - 78ms/step - loss: 1.0938
+Epoch 39/200
+epoch 39: validation macro-F1 0.049
+33/33 - 3s - 83ms/step - loss: 1.0965
+Epoch 40/200
+epoch 40: validation macro-F1 0.047
+33/33 - 2s - 73ms/step - loss: 1.0926
+Epoch 41/200
+epoch 41: validation macro-F1 0.048
+33/33 - 2s - 74ms/step - loss: 1.0919
+Epoch 42/200
+epoch 42: validation macro-F1 0.049
+33/33 - 2s - 73ms/step - loss: 1.0900
+Epoch 43/200
+epoch 43: validation macro-F1 0.044
+33/33 - 3s - 78ms/step - loss: 1.0912
+Epoch 44/200
+epoch 44: validation macro-F1 0.080
+33/33 - 2s - 73ms/step - loss: 1.0905
+Epoch 45/200
+epoch 45: validation macro-F1 0.077
+33/33 - 2s - 75ms/step - loss: 1.0802
+Epoch 46/200
+epoch 46: validation macro-F1 0.045
+33/33 - 2s - 72ms/step - loss: 1.0881
+Epoch 47/200
+epoch 47: validation macro-F1 0.069
+33/33 - 3s - 78ms/step - loss: 1.0815
+Epoch 48/200
+epoch 48: validation macro-F1 0.051
+33/33 - 3s - 81ms/step - loss: 1.0889
+Epoch 49/200
+epoch 49: validation macro-F1 0.082
+33/33 - 3s - 88ms/step - loss: 1.0861
+Epoch 50/200
+epoch 50: validation macro-F1 0.047
+33/33 - 3s - 84ms/step - loss: 1.0829
+Epoch 51/200
+epoch 51: validation macro-F1 0.051
+33/33 - 3s - 81ms/step - loss: 1.0843
+Epoch 52/200
+epoch 52: validation macro-F1 0.065
+33/33 - 2s - 74ms/step - loss: 1.0817
+Epoch 53/200
+epoch 53: validation macro-F1 0.081
+33/33 - 3s - 79ms/step - loss: 1.0782
+Epoch 54/200
+epoch 54: validation macro-F1 0.062
+33/33 - 3s - 79ms/step - loss: 1.0676
+Epoch 55/200
+epoch 55: validation macro-F1 0.092
+33/33 - 3s - 79ms/step - loss: 1.0653
+Epoch 56/200
+epoch 56: validation macro-F1 0.087
+33/33 - 2s - 73ms/step - loss: 1.0550
+Epoch 57/200
+epoch 57: validation macro-F1 0.098
+33/33 - 3s - 76ms/step - loss: 1.0606
+Epoch 58/200
+epoch 58: validation macro-F1 0.144
+33/33 - 3s - 78ms/step - loss: 1.0589
+Epoch 59/200
+epoch 59: validation macro-F1 0.056
+33/33 - 2s - 76ms/step - loss: 1.0524
+Epoch 60/200
+epoch 60: validation macro-F1 0.134
+33/33 - 3s - 76ms/step - loss: 1.0657
+Epoch 61/200
+epoch 61: validation macro-F1 0.121
+33/33 - 2s - 75ms/step - loss: 1.0369
+Epoch 62/200
+epoch 62: validation macro-F1 0.073
+33/33 - 2s - 74ms/step - loss: 1.0466
+Epoch 63/200
+epoch 63: validation macro-F1 0.120
+33/33 - 3s - 80ms/step - loss: 1.0489
+Epoch 64/200
+epoch 64: validation macro-F1 0.091
+33/33 - 3s - 79ms/step - loss: 1.0475
+Epoch 65/200
+epoch 65: validation macro-F1 0.104
+33/33 - 3s - 80ms/step - loss: 1.0270
+Epoch 66/200
+epoch 66: validation macro-F1 0.104
+33/33 - 3s - 88ms/step - loss: 1.0307
+Epoch 67/200
+epoch 67: validation macro-F1 0.108
+33/33 - 3s - 82ms/step - loss: 1.0141
+Epoch 68/200
+epoch 68: validation macro-F1 0.123
+33/33 - 3s - 80ms/step - loss: 1.0519
+Epoch 69/200
+epoch 69: validation macro-F1 0.148
+33/33 - 3s - 77ms/step - loss: 1.0106
+Epoch 70/200
+epoch 70: validation macro-F1 0.135
+33/33 - 3s - 82ms/step - loss: 1.0334
+Epoch 71/200
+epoch 71: validation macro-F1 0.168
+33/33 - 2s - 74ms/step - loss: 1.0182
+Epoch 72/200
+epoch 72: validation macro-F1 0.111
+33/33 - 3s - 76ms/step - loss: 1.0135
+Epoch 73/200
+epoch 73: validation macro-F1 0.104
+33/33 - 2s - 73ms/step - loss: 0.9793
+Epoch 74/200
+epoch 74: validation macro-F1 0.135
+33/33 - 2s - 74ms/step - loss: 1.0293
+Epoch 75/200
+epoch 75: validation macro-F1 0.176
+33/33 - 2s - 73ms/step - loss: 1.0092
+Epoch 76/200
+epoch 76: validation macro-F1 0.249
+33/33 - 3s - 77ms/step - loss: 0.9974
+Epoch 77/200
+epoch 77: validation macro-F1 0.206
+33/33 - 2s - 75ms/step - loss: 0.9932
+Epoch 78/200
+epoch 78: validation macro-F1 0.153
+33/33 - 2s - 72ms/step - loss: 0.9973
+Epoch 79/200
+epoch 79: validation macro-F1 0.290
+33/33 - 2s - 73ms/step - loss: 0.9741
+Epoch 80/200
+epoch 80: validation macro-F1 0.222
+33/33 - 3s - 79ms/step - loss: 0.9813
+Epoch 81/200
+epoch 81: validation macro-F1 0.270
+33/33 - 3s - 81ms/step - loss: 0.9820
+Epoch 82/200
+epoch 82: validation macro-F1 0.255
+33/33 - 3s - 81ms/step - loss: 0.9782
+Epoch 83/200
+epoch 83: validation macro-F1 0.287
+33/33 - 3s - 82ms/step - loss: 0.9933
+Epoch 84/200
+epoch 84: validation macro-F1 0.276
+33/33 - 3s - 76ms/step - loss: 0.9799
+Epoch 85/200
+epoch 85: validation macro-F1 0.266
+33/33 - 3s - 76ms/step - loss: 0.9586
+Epoch 86/200
+epoch 86: validation macro-F1 0.304
+33/33 - 2s - 75ms/step - loss: 0.9693
+Epoch 87/200
+epoch 87: validation macro-F1 0.270
+33/33 - 3s - 78ms/step - loss: 0.9553
+Epoch 88/200
+epoch 88: validation macro-F1 0.272
+33/33 - 2s - 75ms/step - loss: 0.9565
+Epoch 89/200
+epoch 89: validation macro-F1 0.248
+33/33 - 2s - 74ms/step - loss: 0.9522
+Epoch 90/200
+epoch 90: validation macro-F1 0.201
+33/33 - 3s - 77ms/step - loss: 0.9651
+Epoch 91/200
+epoch 91: validation macro-F1 0.263
+33/33 - 2s - 75ms/step - loss: 0.9731
+Epoch 92/200
+epoch 92: validation macro-F1 0.255
+33/33 - 3s - 77ms/step - loss: 0.9435
+Epoch 93/200
+epoch 93: validation macro-F1 0.322
+33/33 - 3s - 77ms/step - loss: 0.9595
+Epoch 94/200
+epoch 94: validation macro-F1 0.270
+33/33 - 3s - 82ms/step - loss: 0.9530
+Epoch 95/200
+epoch 95: validation macro-F1 0.244
+33/33 - 3s - 78ms/step - loss: 0.9542
+Epoch 96/200
+epoch 96: validation macro-F1 0.211
+33/33 - 3s - 81ms/step - loss: 0.9508
+Epoch 97/200
+epoch 97: validation macro-F1 0.274
+33/33 - 2s - 75ms/step - loss: 0.9525
+Epoch 98/200
+epoch 98: validation macro-F1 0.286
+33/33 - 3s - 78ms/step - loss: 0.9367
+Epoch 99/200
+epoch 99: validation macro-F1 0.266
+33/33 - 2s - 74ms/step - loss: 0.9584
+Epoch 100/200
+epoch 100: validation macro-F1 0.300
+33/33 - 3s - 78ms/step - loss: 0.9403
+Epoch 101/200
+epoch 101: validation macro-F1 0.254
+33/33 - 3s - 85ms/step - loss: 0.9333
+Epoch 102/200
+epoch 102: validation macro-F1 0.335
+33/33 - 3s - 76ms/step - loss: 0.9304
+Epoch 103/200
+epoch 103: validation macro-F1 0.308
+33/33 - 3s - 83ms/step - loss: 0.9304
+Epoch 104/200
+epoch 104: validation macro-F1 0.260
+33/33 - 2s - 73ms/step - loss: 0.9327
+Epoch 105/200
+epoch 105: validation macro-F1 0.318
+33/33 - 2s - 74ms/step - loss: 0.9236
+Epoch 106/200
+epoch 106: validation macro-F1 0.287
+33/33 - 3s - 82ms/step - loss: 0.9054
+Epoch 107/200
+epoch 107: validation macro-F1 0.229
+33/33 - 2s - 75ms/step - loss: 0.9299
+Epoch 108/200
+epoch 108: validation macro-F1 0.304
+33/33 - 3s - 76ms/step - loss: 0.9401
+Epoch 109/200
+epoch 109: validation macro-F1 0.245
+33/33 - 3s - 76ms/step - loss: 0.9316
+Epoch 110/200
+epoch 110: validation macro-F1 0.322
+33/33 - 3s - 80ms/step - loss: 0.9008
+Epoch 111/200
+epoch 111: validation macro-F1 0.293
+33/33 - 3s - 79ms/step - loss: 0.9336
+Epoch 112/200
+epoch 112: validation macro-F1 0.291
+33/33 - 3s - 79ms/step - loss: 0.9077
+Epoch 113/200
+epoch 113: validation macro-F1 0.277
+33/33 - 2s - 74ms/step - loss: 0.9197
+Epoch 114/200
+epoch 114: validation macro-F1 0.254
+33/33 - 2s - 75ms/step - loss: 0.9001
+Epoch 115/200
+epoch 115: validation macro-F1 0.247
+33/33 - 3s - 80ms/step - loss: 0.9060
+Epoch 116/200
+epoch 116: validation macro-F1 0.341
+33/33 - 2s - 75ms/step - loss: 0.9240
+Epoch 117/200
+epoch 117: validation macro-F1 0.343
+33/33 - 3s - 80ms/step - loss: 0.9071
+Epoch 118/200
+epoch 118: validation macro-F1 0.298
+33/33 - 3s - 77ms/step - loss: 0.9140
+Epoch 119/200
+epoch 119: validation macro-F1 0.308
+33/33 - 3s - 76ms/step - loss: 0.9084
+Epoch 120/200
+epoch 120: validation macro-F1 0.324
+33/33 - 2s - 76ms/step - loss: 0.9139
+Epoch 121/200
+epoch 121: validation macro-F1 0.331
+33/33 - 3s - 81ms/step - loss: 0.9081
+Epoch 122/200
+epoch 122: validation macro-F1 0.324
+33/33 - 2s - 75ms/step - loss: 0.9059
+Epoch 123/200
+epoch 123: validation macro-F1 0.319
+33/33 - 3s - 80ms/step - loss: 0.9002
+Epoch 124/200
+epoch 124: validation macro-F1 0.318
+33/33 - 2s - 72ms/step - loss: 0.9186
+Epoch 125/200
+epoch 125: validation macro-F1 0.286
+33/33 - 2s - 74ms/step - loss: 0.8919
+Epoch 126/200
+epoch 126: validation macro-F1 0.288
+33/33 - 2s - 75ms/step - loss: 0.8991
+Epoch 127/200
+epoch 127: validation macro-F1 0.323
+33/33 - 3s - 77ms/step - loss: 0.9078
+Epoch 128/200
+epoch 128: validation macro-F1 0.305
+33/33 - 3s - 76ms/step - loss: 0.9030
+Epoch 129/200
+epoch 129: validation macro-F1 0.342
+33/33 - 3s - 81ms/step - loss: 0.8941
+Epoch 130/200
+epoch 130: validation macro-F1 0.353
+33/33 - 3s - 83ms/step - loss: 0.8787
+Epoch 131/200
+epoch 131: validation macro-F1 0.316
+33/33 - 3s - 83ms/step - loss: 0.9042
+Epoch 132/200
+epoch 132: validation macro-F1 0.356
+33/33 - 2s - 74ms/step - loss: 0.8964
+Epoch 133/200
+epoch 133: validation macro-F1 0.308
+33/33 - 2s - 75ms/step - loss: 0.9038
+Epoch 134/200
+epoch 134: validation macro-F1 0.291
+33/33 - 2s - 72ms/step - loss: 0.8788
+Epoch 135/200
+epoch 135: validation macro-F1 0.367
+33/33 - 2s - 74ms/step - loss: 0.9108
+Epoch 136/200
+epoch 136: validation macro-F1 0.307
+33/33 - 3s - 86ms/step - loss: 0.8690
+Epoch 137/200
+epoch 137: validation macro-F1 0.285
+33/33 - 3s - 76ms/step - loss: 0.8792
+Epoch 138/200
+epoch 138: validation macro-F1 0.380
+33/33 - 3s - 89ms/step - loss: 0.8844
+Epoch 139/200
+epoch 139: validation macro-F1 0.340
+33/33 - 3s - 83ms/step - loss: 0.8981
+Epoch 140/200
+epoch 140: validation macro-F1 0.310
+33/33 - 3s - 80ms/step - loss: 0.9037
+Epoch 141/200
+epoch 141: validation macro-F1 0.297
+33/33 - 3s - 80ms/step - loss: 0.8985
+Epoch 142/200
+epoch 142: validation macro-F1 0.295
+33/33 - 3s - 84ms/step - loss: 0.8860
+Epoch 143/200
+epoch 143: validation macro-F1 0.313
+33/33 - 3s - 79ms/step - loss: 0.8750
+Epoch 144/200
+epoch 144: validation macro-F1 0.274
+33/33 - 2s - 75ms/step - loss: 0.8744
+Epoch 145/200
+epoch 145: validation macro-F1 0.326
+33/33 - 2s - 76ms/step - loss: 0.8693
+Epoch 146/200
+epoch 146: validation macro-F1 0.361
+33/33 - 2s - 74ms/step - loss: 0.8800
+Epoch 147/200
+epoch 147: validation macro-F1 0.351
+33/33 - 2s - 70ms/step - loss: 0.8819
+Epoch 148/200
+epoch 148: validation macro-F1 0.370
+33/33 - 2s - 73ms/step - loss: 0.8771
+Epoch 149/200
+epoch 149: validation macro-F1 0.322
+33/33 - 3s - 76ms/step - loss: 0.8733
+Epoch 150/200
+epoch 150: validation macro-F1 0.324
+33/33 - 3s - 90ms/step - loss: 0.8655
+Epoch 151/200
+epoch 151: validation macro-F1 0.316
+33/33 - 3s - 89ms/step - loss: 0.8495
+Epoch 152/200
+epoch 152: validation macro-F1 0.261
+33/33 - 3s - 87ms/step - loss: 0.8519
+Epoch 153/200
+epoch 153: validation macro-F1 0.342
+33/33 - 3s - 95ms/step - loss: 0.8712
+Epoch 154/200
+epoch 154: validation macro-F1 0.386
+33/33 - 3s - 94ms/step - loss: 0.8532
+Epoch 155/200
+epoch 155: validation macro-F1 0.304
+33/33 - 3s - 90ms/step - loss: 0.8569
+Epoch 156/200
+epoch 156: validation macro-F1 0.320
+33/33 - 2s - 71ms/step - loss: 0.8547
+Epoch 157/200
+epoch 157: validation macro-F1 0.389
+33/33 - 2s - 75ms/step - loss: 0.8902
+Epoch 158/200
+epoch 158: validation macro-F1 0.377
+33/33 - 3s - 76ms/step - loss: 0.8661
+Epoch 159/200
+epoch 159: validation macro-F1 0.345
+33/33 - 3s - 83ms/step - loss: 0.8621
+Epoch 160/200
+epoch 160: validation macro-F1 0.288
+33/33 - 3s - 83ms/step - loss: 0.8640
+Epoch 161/200
+epoch 161: validation macro-F1 0.304
+33/33 - 2s - 76ms/step - loss: 0.8706
+Epoch 162/200
+epoch 162: validation macro-F1 0.363
+33/33 - 2s - 73ms/step - loss: 0.8746
+Epoch 163/200
+epoch 163: validation macro-F1 0.297
+33/33 - 2s - 71ms/step - loss: 0.8654
+Epoch 164/200
+epoch 164: validation macro-F1 0.333
+33/33 - 2s - 72ms/step - loss: 0.8714
+Epoch 165/200
+epoch 165: validation macro-F1 0.307
+33/33 - 3s - 89ms/step - loss: 0.8567
+Epoch 166/200
+epoch 166: validation macro-F1 0.312
+33/33 - 3s - 92ms/step - loss: 0.8433
+Epoch 167/200
+epoch 167: validation macro-F1 0.281
+33/33 - 3s - 87ms/step - loss: 0.8492
+Epoch 168/200
+epoch 168: validation macro-F1 0.311
+33/33 - 3s - 80ms/step - loss: 0.8489
+Epoch 169/200
+epoch 169: validation macro-F1 0.320
+33/33 - 3s - 83ms/step - loss: 0.8674
+Epoch 170/200
+epoch 170: validation macro-F1 0.315
+33/33 - 3s - 89ms/step - loss: 0.8624
+Epoch 171/200
+epoch 171: validation macro-F1 0.338
+33/33 - 3s - 83ms/step - loss: 0.8467
+Epoch 172/200
+epoch 172: validation macro-F1 0.319
+33/33 - 3s - 89ms/step - loss: 0.8669
+Epoch 173/200
+epoch 173: validation macro-F1 0.317
+33/33 - 3s - 93ms/step - loss: 0.8580
+Epoch 174/200
+epoch 174: validation macro-F1 0.336
+33/33 - 2s - 75ms/step - loss: 0.8563
+Epoch 175/200
+epoch 175: validation macro-F1 0.299
+33/33 - 3s - 81ms/step - loss: 0.8448
+Epoch 176/200
+epoch 176: validation macro-F1 0.324
+33/33 - 3s - 91ms/step - loss: 0.8321
+Epoch 177/200
+epoch 177: validation macro-F1 0.322
+33/33 - 3s - 84ms/step - loss: 0.8713
+Epoch 178/200
+epoch 178: validation macro-F1 0.301
+33/33 - 3s - 85ms/step - loss: 0.8372
+Epoch 179/200
+epoch 179: validation macro-F1 0.313
+33/33 - 3s - 86ms/step - loss: 0.8678
+Epoch 180/200
+epoch 180: validation macro-F1 0.304
+33/33 - 3s - 87ms/step - loss: 0.8494
+Epoch 181/200
+epoch 181: validation macro-F1 0.300
+33/33 - 2s - 74ms/step - loss: 0.8450
+Epoch 182/200
+epoch 182: validation macro-F1 0.293
+33/33 - 3s - 86ms/step - loss: 0.8441
+Epoch 183/200
+epoch 183: validation macro-F1 0.281
+33/33 - 2s - 72ms/step - loss: 0.8130
+Epoch 184/200
+epoch 184: validation macro-F1 0.301
+33/33 - 2s - 74ms/step - loss: 0.8538
+Epoch 185/200
+epoch 185: validation macro-F1 0.302
+33/33 - 2s - 74ms/step - loss: 0.8687
+Epoch 186/200
+epoch 186: validation macro-F1 0.332
+33/33 - 3s - 77ms/step - loss: 0.8475
+Epoch 187/200
+epoch 187: validation macro-F1 0.379
+33/33 - 3s - 80ms/step - loss: 0.8456
+Epoch 188/200
+epoch 188: validation macro-F1 0.312
+33/33 - 2s - 75ms/step - loss: 0.8405
+Epoch 189/200
+epoch 189: validation macro-F1 0.330
+33/33 - 3s - 76ms/step - loss: 0.8438
+Epoch 190/200
+epoch 190: validation macro-F1 0.328
+33/33 - 3s - 77ms/step - loss: 0.8523
+Epoch 191/200
+epoch 191: validation macro-F1 0.287
+33/33 - 3s - 86ms/step - loss: 0.8277
+Epoch 192/200
+epoch 192: validation macro-F1 0.316
+33/33 - 3s - 88ms/step - loss: 0.8189
+Epoch 193/200
+epoch 193: validation macro-F1 0.341
+33/33 - 3s - 81ms/step - loss: 0.8332
+Epoch 194/200
+epoch 194: validation macro-F1 0.323
+33/33 - 2s - 75ms/step - loss: 0.8349
+Epoch 195/200
+epoch 195: validation macro-F1 0.322
+33/33 - 2s - 75ms/step - loss: 0.8127
+Epoch 196/200
+epoch 196: validation macro-F1 0.315
+33/33 - 3s - 78ms/step - loss: 0.8301
+Epoch 197/200
+epoch 197: validation macro-F1 0.306
+33/33 - 3s - 79ms/step - loss: 0.8281
+Epoch 198/200
+epoch 198: validation macro-F1 0.317
+33/33 - 2s - 75ms/step - loss: 0.8367
+Epoch 199/200
+epoch 199: validation macro-F1 0.297
+33/33 - 3s - 80ms/step - loss: 0.8330
+Epoch 200/200
+epoch 200: validation macro-F1 0.319
+33/33 - 3s - 82ms/step - loss: 0.8439
+Saved the best epoch to dataset\pilot-s01\pilot-s01-c.keras
+Baseline settings: threshold 120, darker shells, minimum area 20 pixels
+
+== CNN on test ==
+Per-pit accuracy: 229/420   macro-F1 0.506
+Confusion matrix (rows: true count, columns: predicted count)
+true    <6    6    7    8   >8
+   6     0   30   60    0    0
+   7     0   50  148   42    0
+   8     0    2   37   51    0
+  true 6: 30/90 correct
+  true 7: 148/240 correct
+  true 8: 51/90 correct
+By lighting:
+  daylight     86/140
+  dim          61/140
+  lamp         82/140
+By overlap:
+  natural      123/210
+  touching     106/210
+Successful correction rate: 0/15
+False-alarm rate: 0/0
+Unsupported-pattern rate: 14/15
+
+== OpenCV baseline on test ==
+Per-pit accuracy: 37/420   macro-F1 0.127
+Confusion matrix (rows: true count, columns: predicted count)
+true    <6    6    7    8   >8
+   6    44    6    9    9   22
+   7   113   21   22   39   45
+   8    45    5    5    9   26
+  true 6: 6/90 correct
+  true 7: 22/240 correct
+  true 8: 9/90 correct
+By lighting:
+  daylight     24/140
+  dim          0/140
+  lamp         13/140
+By overlap:
+  natural      24/210
+  touching     13/210
+Successful correction rate: 0/15
+False-alarm rate: 0/0
+Unsupported-pattern rate: 15/15
+
+Wrote per-pit predictions to dataset\pilot-s01\predictions-test.csv. Review the rows where count and cnn differ.
