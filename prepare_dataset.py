@@ -188,8 +188,7 @@ def prepare(manifest, calibration, output, folders, only_stage=None):
                 split = row["split"]
                 if not session or split not in {"train", "validation", "test"}:
                     raise ValueError(f"{row_id}: invalid session or split")
-                if splits.setdefault(session, split) != split:
-                    raise ValueError(f"Session {session} spans multiple splits")
+                splits.setdefault(session, set()).add(split)
                 if not row_id.startswith(session):
                     raise ValueError(f"{row_id}: the name does not start with its session {session}")
                 counts = [int(row[pit]) for pit in PITS]
@@ -228,6 +227,10 @@ def prepare(manifest, calibration, output, folders, only_stage=None):
     print(f"Prepared {len(tiles)} photos and {14 * len(tiles)} labeled pit crops in {output}.")
     print(f"Skipped {len(rejected)} photos that could not be aligned (see rejected.csv).")
     print(f"{len(missing)} manifest rows have no photos yet.")
+    for session, used in sorted(splits.items()):
+        if len(used) > 1:
+            # Allowed on purpose: whole rows of one session can be held out (e.g. s02 dim rows)
+            print(f"Note: session {session} spans splits {', '.join(sorted(used))} (split is set per row).")
     print(f"Check the aligned boards and boxes in {output / 'check'}.")
 
 
