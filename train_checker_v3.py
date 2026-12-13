@@ -8,9 +8,14 @@ convolutions, each followed by batch normalization (conv -> batch norm -> ReLU).
 (augmentation, flags, class weights, best-epoch saving, reports) is the same, so train_checker.py
 still reproduces the earlier runs.
 
-Version 3 (run e, 2026-12-12). A copy of train_checker_v2.py with one change: a learning-rate
-schedule. The learning rate starts at Adam's default (0.001) and is halved whenever the training
-loss has not improved for 10 epochs, down to 0.00001. The model is the same as version 2.
+Version 3 (run e, 2026-12-12). A copy of train_checker_v2.py with one change: a cosine
+learning-rate schedule. The learning rate starts at Adam's default (0.001) and falls smoothly to
+0.00001 by the last epoch. The model is the same as version 2. (The first version of this file
+halved the rate when the training loss stalled, but the loss kept falling slowly, so it never cut.)
+
+--skip-baseline (2026-12-14) leaves out the OpenCV baseline for tuning runs. The baseline does not
+depend on the CNN, so it only changes with the data or split (full-s01-s04: 141/1400, macro-F1
+0.149). Run it without the flag for the final model.
 """
 
 import argparse
@@ -21,6 +26,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image
+
+# The crops are small (128 or 256 pixels), so OpenCV's threads only add overhead.
+cv2.setNumThreads(1)
 
 
 COUNTS = (6, 7, 8)
@@ -45,7 +53,7 @@ def load(prepared):
     return data
 
 
-def build_model(augment=True, extra_block=False):
+def build_model(augment=True, extra_block=False, size=128):
     import keras
     from keras import layers
 
@@ -77,7 +85,7 @@ def build_model(augment=True, extra_block=False):
             stages.append(layers.MaxPooling2D(2))
         stages.extend(block(f))
     return keras.Sequential([
-        keras.Input((128, 128, 3)),
+        keras.Input((size, size, 3)),
         *augmentation,
         *stages,
         layers.GlobalAveragePooling2D(),
@@ -192,7 +200,7 @@ def report(name, rows, true, predicted):
         print(f"Unsupported-pattern rate: {unsupported}/{scored}")
 
 
-def main(prepared, model_path, epochs, seed, augment, extra_block):
+def main(prepared, model_path, epochs, seed, augment, extra_block, baseline=True):
     import keras
 
     class KeepBestMacroF1(keras.callbacks.Callback):
@@ -221,26 +229,26 @@ def main(prepared, model_path, epochs, seed, augment, extra_block):
     class_weight = {i: len(train_y) / (len(COUNTS) * f) for i, f in enumerate(frequency)}
     print("Training pits per class:", dict(zip(COUNTS, frequency.tolist())))
 
-    model = build_model(augment, extra_block)
-    model.compile(optimizer="adam", loss="sparse_categorical_crossentropy")
+    # The input size follows the crops (128 up to run f, 256 from run g).
+    model = build_model(augment, extra_block, train_x.shape[1])
+    # Cosine decay: the rate falls smoothly from 0.001 to 0.00001 over all epochs, so the late
+    # epochs take small steps and the model settles instead of jumping between good and bad epochs.
+    steps = epochs * int(np.ceil(len(train_y) / 32))
+    schedule = keras.optimizers.schedules.CosineDecay(1e-3, decay_steps=steps, alpha=0.01)
+    model.compile(optimizer=keras.optimizers.Adam(schedule), loss="sparse_categorical_crossentropy")
     model.fit(
         train_x, train_classes,
         epochs=epochs, batch_size=32, verbose=2,
         class_weight=class_weight,
-        callbacks=[
-            KeepBestMacroF1(val_x, val_y),
-            # Halve the learning rate when the training loss stalls, so the model settles
-            # instead of jumping between good and bad epochs.
-            keras.callbacks.ReduceLROnPlateau(
-                monitor="loss", factor=0.5, patience=10, min_lr=1e-5, verbose=1),
-        ],
+        callbacks=[KeepBestMacroF1(val_x, val_y)],
     )
     model = keras.models.load_model(model_path)
     print(f"Saved the best epoch to {model_path}")
 
-    settings = fit_baseline(np.concatenate([train_x, val_x]), np.concatenate([train_y, val_y]))
-    print("Baseline settings: threshold {}, {} shells, minimum area {} pixels".format(
-        settings[0], "brighter" if settings[1] else "darker", settings[2]))
+    if baseline:
+        settings = fit_baseline(np.concatenate([train_x, val_x]), np.concatenate([train_y, val_y]))
+        print("Baseline settings: threshold {}, {} shells, minimum area {} pixels".format(
+            settings[0], "brighter" if settings[1] else "darker", settings[2]))
 
     split = "test" if "test" in data else "validation"
     if split == "validation":
@@ -248,15 +256,19 @@ def main(prepared, model_path, epochs, seed, augment, extra_block):
     rows, x, y = data[split]
     probabilities = model.predict(x, verbose=0)
     cnn = np.array(COUNTS)[probabilities.argmax(axis=1)]
-    baseline = baseline_counts(x, *settings)
     report(f"CNN on {split}", rows, y, cnn)
-    report(f"OpenCV baseline on {split}", rows, y, baseline)
-
-    output = prepared / f"predictions-{split}.csv"
+    if baseline:
+        base = baseline_counts(x, *settings)
+        report(f"OpenCV baseline on {split}", rows, y, base)
+        output = prepared / f"predictions-{split}.csv"
+    else:
+        # Leave the full run's predictions file (with the baseline column) alone.
+        base = [""] * len(y)
+        output = prepared / f"predictions-{split}-{model_path.stem}.csv"
     with output.open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["image", "board", "pit", "count", "cnn", "baseline", "p6", "p7", "p8"])
-        for row, t, c, b, p in zip(rows, y, cnn, baseline, probabilities):
+        for row, t, c, b, p in zip(rows, y, cnn, base, probabilities):
             writer.writerow([row["image"], row["board"], row["pit"], t, c, b,
                              *(f"{v:.3f}" for v in p)])
     print(f"\nWrote per-pit predictions to {output}. Review the rows where count and cnn differ.")
@@ -273,5 +285,8 @@ if __name__ == "__main__":
                         help="train without flips, rotations, shifts and brightness changes")
     parser.add_argument("--extra-block", action="store_true",
                         help="add a fourth block (128 filters)")
+    parser.add_argument("--skip-baseline", dest="baseline", action="store_false",
+                        help="leave out the OpenCV baseline (for tuning runs; run it for the final model)")
     args = parser.parse_args()
-    main(args.prepared, args.model, args.epochs, args.seed, args.augment, args.extra_block)
+    main(args.prepared, args.model, args.epochs, args.seed, args.augment, args.extra_block,
+         args.baseline)
