@@ -10,6 +10,9 @@ same board was photographed several times. Rows without photos are skipped.
 
 Photos that cannot be aligned reliably are skipped and listed in rejected.csv. Check the aligned
 boards and boxes in check/*.jpg before training.
+
+Each pit box (about 370-400 pixels square) is scaled and padded to --size pixels (default 128,
+the size used up to run f; 256 from run g).
 """
 
 import argparse
@@ -147,7 +150,7 @@ def save_check_sheets(tiles, folder):
                     [cv2.IMWRITE_JPEG_QUALITY, 85])
 
 
-def prepare(manifest, calibration, output, folders, only_stage=None):
+def prepare(manifest, calibration, output, folders, only_stage=None, size=128):
     if output.exists():
         raise ValueError(f"Choose a new output directory: {output}")
     config = json.loads(calibration.read_text(encoding="utf-8-sig"))
@@ -208,7 +211,7 @@ def prepare(manifest, calibration, output, folders, only_stage=None):
                     tiles.append(draw_check(aligned, boxes, f"{path.stem}  {inliers} inliers"))
                     rgb = Image.fromarray(cv2.cvtColor(aligned, cv2.COLOR_BGR2RGB))
                     for pit, count in zip(PITS, counts):
-                        tile = ImageOps.pad(rgb.crop(boxes[pit]), (128, 128),
+                        tile = ImageOps.pad(rgb.crop(boxes[pit]), (size, size),
                                             method=Image.Resampling.LANCZOS)
                         filename = f"pits/{path.stem}_{pit}.png"
                         tile.save(stage / filename)
@@ -242,5 +245,6 @@ if __name__ == "__main__":
     parser.add_argument("--photos", type=Path, nargs="+", required=True,
                         help="folders with the named board photos, for example dataset/IS2-Dataset-S01")
     parser.add_argument("--stage", choices=("1", "2"), help="prepare only the rows of this stage")
+    parser.add_argument("--size", type=int, default=128, help="side of the square pit crops in pixels")
     args = parser.parse_args()
-    prepare(args.manifest, args.calibration, args.output, args.photos, args.stage)
+    prepare(args.manifest, args.calibration, args.output, args.photos, args.stage, args.size)
