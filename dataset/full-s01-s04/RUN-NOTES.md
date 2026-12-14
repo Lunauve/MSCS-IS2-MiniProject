@@ -18,7 +18,8 @@ The first model runs on the real split. Each run changes one thing from the run 
 |---|---|---|
 | `train_checker.py` | Section 03 CNN; `--extra-block` adds a fourth block (128 filters). One conv per block, no batch norm. | runs 1, a, b, b200, c (pilot) and run c (here) |
 | `train_checker_v2.py` | Copy of `train_checker.py`. Every block has **two** convs, each followed by **batch normalization** (conv → BN → ReLU). `--extra-block` gives 4 blocks (16, 32, 64, 128 filters). Everything else is the same. 295k parameters. | run d |
-| `train_checker_v3.py` | Copy of `train_checker_v2.py` (same model). Adds a **learning-rate schedule**: `ReduceLROnPlateau` on the training loss. Starts at 0.001 (Adam default), halves after 10 epochs with no improvement, minimum 0.00001. The log prints a line each time the rate is cut. | run e |
+| `train_checker_v3.py` | Copy of `train_checker_v2.py` (same model). Adds a **cosine learning-rate schedule**: the rate starts at 0.001 (Adam default) and falls smoothly to 0.00001 at the last epoch (`CosineDecay`, alpha 0.01). The first version (commit `d5d1487`) used `ReduceLROnPlateau` on the training loss instead; see run e0. | e0 (first version), e |
+| `train_checker_v4.py` | Copy of `train_checker_v3.py` (same schedule). Adds `--fifth-block`: five blocks (16, 32, 64, 128, 128 filters), with 2×2 max pooling between blocks. The receptive field grows from about 68 px to about 140 px. On 256 crops, the last block gives 16×16 maps before global average pooling. `--fifth-block` already includes the fourth block, so `--extra-block` is not needed. | h |
 
 ## Runs (2026-12-12, seed 0, CPU; run c about 10 s per epoch, run d about 50 s)
 
@@ -26,7 +27,11 @@ The first model runs on the real split. Each run changes one thing from the run 
 |---|---|---|---|---|---|---|---|---|
 | c | `train_checker.py --extra-block --epochs 200` (augmentation on) | `full-c.keras` | `train-log-c.txt` | 1.10 → 0.80 (flat until ~ep 30) | 0.550 (ep 158) | 835/1400 | 0.549 | 142/245, 560/910, 133/245 |
 | d | `train_checker_v2.py --extra-block --epochs 200` (augmentation on) | `full-d.keras` | `train-log-d.txt` | 1.12 → 0.30 (no flat start; still falling) | 0.691 (ep 148) | 1014/1400 | 0.666 | 152/245, 722/910, 140/245 |
-| e | `train_checker_v3.py --extra-block --epochs 200` (augmentation on) | `full-e.keras` | `train-log-e.txt` | running | | | | |
+| e0 | `train_checker_v3.py` first version (plateau schedule) `--extra-block --epochs 200` | `full-e-plateau-stopped.keras` | `train-log-e-plateau-stopped.txt` | stopped at ep 98: 1.12 → 0.49, same as d | 0.661 (ep 90), same as d | — | — | — |
+| e | `train_checker_v3.py --extra-block --epochs 200` (cosine schedule, augmentation on) | `full-e.keras` | `train-log-e.txt` | stopped at ep 33 (2026-12-13) | — | — | — | — |
+| f | same as e, on the GPU (WSL2), `--skip-baseline` | `full-f.keras` | `train-log-f.txt` | 1.12 → 0.31 (same as d) | 0.690 (ep 159) | 1028/1400 | 0.681 | 146/245, 717/910, 165/245 |
+| g | same as f, on 256 crops (`dataset/prepared-all-256`) | `full-g.keras` (in `prepared-all-256`) | `train-log-g.txt` (in `prepared-all-256`) | 1.11 → 0.44 | 0.642 (ep 106) | 909/1400 | 0.609 | 147/245, 601/910, 161/245 |
+| h | `train_checker_v4.py --fifth-block --epochs 200 --skip-baseline` on 256 crops (cosine schedule, augmentation on, GPU) | `full-h.keras` (in `prepared-all-256`) | `train-log-h.txt` (in `prepared-all-256`) | 1.11 → 0.31 (same as f) | 0.685 (ep 157) | 990/1400 | 0.660 | 183/245, 672/910, 135/245 |
 
 Test by lighting (accuracy / macro-F1):
 
@@ -34,6 +39,9 @@ Test by lighting (accuracy / macro-F1):
 |---|---|---|---|
 | c | 0.646 / 0.613 | 0.598 / 0.552 | 0.493 / 0.427 |
 | d | 0.752 / 0.705 | 0.738 / 0.663 | 0.643 / 0.596 |
+| f | 0.780 / 0.743 | 0.721 / 0.647 | 0.668 / 0.619 |
+| g | 0.670 / 0.649 | 0.713 / 0.640 | 0.482 / 0.483 |
+| h | 0.725 / 0.693 | 0.721 / 0.666 | 0.643 / 0.579 |
 
 The OpenCV baseline scored 141/1400 (macro-F1 0.149; dim 0/280).
 
@@ -46,9 +54,57 @@ The OpenCV baseline scored 141/1400 (macro-F1 0.149; dim 0/280).
 
 Result: the first outcome. The loss fell from 1.12 to 0.30, with no flat start (0.84 by epoch 25, which run c only reached at epoch 150). Test went from 0.549 to 0.666, and every lighting condition improved: daylight 0.61 → 0.71, lamp 0.55 → 0.66, dim 0.43 → 0.60. 6 and 8 are almost never swapped (6→8: 0; 8→6: 1). Errors are still mostly 6 or 8 called 7, and 7 called 6 (134). Board level is still not usable: 2/45 one-shell-moved boards fixed and 15/15 false alarms, because one wrong pit out of 14 is enough to raise an alarm. Validation jumps a lot from epoch to epoch (0.1–0.69), and the loss was still falling at epoch 200. Each epoch takes about 50 s (run c: 10 s), so the full run takes about 2.8 h. Dim is still the weakest condition, but it is only about 0.07–0.11 behind lamp, and all three are below the 0.80 mark. Still no s03/s04 dim reshoot.
 
-**Run e.** Same as d, plus the learning-rate schedule. In run d, validation macro-F1 jumped between 0.1 and 0.69, and the loss was still falling at epoch 200. Lowering the rate when training stalls should make epochs steadier and let the model settle. How to read it:
-- validation steadier and test above 0.666: keep the schedule; next, try more epochs or bigger crops.
-- validation steadier but test about the same: the schedule is not the limit; next, try larger crops (more detail per shell) or more data.
-- test lower: the rate was cut too early (watch when the cuts happen in the log); next, try a longer patience.
+**Run e0 (stopped).** Same as d, plus `ReduceLROnPlateau` (halve the rate after 10 epochs without a new low in the *training* loss). It never cut the rate: the training loss kept setting a new low every few epochs. The jumping is in the *validation* score, which this schedule does not watch. Up to epoch 98 it matched run d exactly (same seed, same rate), so it would have been a 3-hour copy of d. Stopped at epoch 98 on 2026-12-12. Lesson: a plateau schedule on the training loss does nothing while the loss creeps down; use a fixed schedule.
+
+**Run e.** Same as d, plus a cosine schedule: the learning rate falls smoothly from 0.001 to 0.00001 over the 200 epochs, whatever the loss does. In run d, validation macro-F1 jumped between 0.1 and 0.69, and the loss was still falling at epoch 200. Smaller steps in the late epochs should make them steadier and let the model settle. How to read it:
+- validation steadier and test above 0.666: keep the schedule; next, try bigger crops (more detail per shell).
+- validation steadier but test about the same: the schedule is not the limit; next, try larger crops or more data.
+- test lower: the rate fell too fast for the model to finish learning; next, try more epochs with the same schedule.
+
+The first attempt at run e stopped at epoch 39 on 2026-12-12, 22:59, without an error in the log (best val macro-F1 so far 0.572 at ep 37). Its log and checkpoint were kept as `train-log-e-interrupted-ep39.txt` and `full-e-interrupted-ep39.keras`. Run e was restarted from scratch on 2026-12-13 with the same command (the cosine schedule needs the full 200 epochs in one go).
+
+The second attempt (2026-12-13, CPU) also stopped without an error, at epoch 33 (log ends at 19:14; best val so far 0.316). It was not restarted on the CPU; run f is the same run on the GPU.
+
+From run e on, Stage 1 (rows 01–10, the feasibility rows) is also reported on its own. Run d on Stage 1 only: 364/560 pits (0.650), macro-F1 0.660, 6/7/8 correct 0.58/0.81/0.59.
+
+**Run f (2026-12-14).** Run e's setup (cosine schedule), run on the RTX 3060 Ti under WSL2 (TensorFlow 2.21, about 8 s per epoch, 200 epochs in about 30 min). `--skip-baseline` was used, so the baseline is not in this log; it does not depend on the CNN and stays at 141/1400, 0.149. Predictions are in `predictions-test-full-f.csv`.
+
+Result: validation is steadier, and test is slightly higher.
+- Validation macro-F1, epochs 151–200: mean 0.640, range 0.55–0.69 (run d: mean 0.569, range 0.34–0.69). Epochs 101–150: 0.624, 0.45–0.68 (d: 0.524, 0.25–0.69).
+- The best validation score is the same as d (0.690 vs 0.691), and so is the final loss (0.306 vs 0.305).
+- Test 0.666 → 0.681 (+14 pits). That gain is small enough that it could be seed noise. 8 improved (140 → 165 correct), 6 fell slightly (152 → 146). The errors moved: 7 called 6 fell (134 → 88), and 7 called 8 rose (54 → 105).
+- Daylight and dim improved (0.705 → 0.743, 0.596 → 0.619); lamp fell slightly (0.663 → 0.647).
+- Stage 1 only: 381/560 (0.680), macro-F1 0.687, 6/7/8 correct 0.56/0.81/0.69 (d: 0.660).
+- Board level is unchanged: 2/45 one-shell-moved boards fixed, 15/15 false alarms.
+
+Reading (from run e's guide): steadier, but the test gain is too small to count, so this sits between the first and second outcomes. The schedule fixed the jumping but did not raise the ceiling: d and f both top out around 0.69 on validation, with a training loss of about 0.30. Keep the cosine schedule (a steadier best-epoch pick) and change the input next: larger crops, so each shell has more pixels.
+
+**Run g (2026-12-14).** Same as f, with one change: **256×256 crops instead of 128×128**. Each pit box is about 370–400 px in the aligned photo, so 128 shrank it about 3× (a shell about 20 px across); 256 shrinks it about 1.5×. The crops are in `dataset/prepared-all-256` (`prepare_dataset.py --size 256`, all four photo folders in one run, commit `29f3206`). Checked against this folder: the same 5,600 pits, the same split and 6/7/8 counts per split, the same labels and conditions, the same RANSAC inlier count for every pit (so identical alignment), and 0 photos rejected. `train_checker_v3.py` now reads the input size from the crops (128 data still builds the run d/f model). Model `full-g.keras`; log and predictions in `dataset/prepared-all-256`. How to read it:
+- test clearly above 0.681 (and 7s called 6/8 fall): crop size was a limit; next, try a fifth block (each filter covers less of the pit at 256) or 192 crops to see if less is enough.
+- about the same: crop size is not the limit; next, look at the misread natural 7s by eye.
+- lower: the 4-block model does not see enough of the pit at 256; try a fifth block before giving up on 256.
+
+Result (GPU, about 17 s per epoch, 200 epochs in about 1 h): **lower**, the third outcome.
+- Test 909/1400, macro-F1 **0.609** (f: 0.681). 6/7/8 correct 147/601/161 (f: 146/717/165). The drop is almost all 7s: 7 called 6 rose from 88 to 194.
+- Best validation 0.642 at ep 106 (f: 0.690). Validation peaked around epochs 100–150 (mean 0.57) and fell over the last 25 epochs (mean 0.51), while f stayed at 0.64.
+- Training loss 1.11 → 0.44 (f: 0.31), so it fit the training pits less well, not more.
+- By lighting (accuracy / macro-F1): daylight 0.670 / 0.649, lamp 0.713 / 0.640, dim 0.482 / 0.483. Dim fell the most (f: 0.619).
+- Stage 1 only: 352/560, macro-F1 0.633.
+- Boards: 1/45 fixed, 15/15 false alarms.
+
+Why: the receptive field. With two 3×3 convs per block and three poolings, each feature at the end of the 4-block model sees about 68×68 px of the crop: about half of a 128 crop, but only about a quarter of a 256 crop. The model then averages these local features (global average pooling), so at 256 each feature sees only one or two shells, never enough of the pit to count it. More detail did not help because the model could no longer see the whole pit at once. A fifth block (one more pooling and two convs) raises the field to about 140 px, about half of a 256 crop, the same share as runs d/f at 128. Next: run h = run g plus a fifth block.
+
+**Run h (2026-12-14).** Same as g (256 crops, cosine schedule), with one change: a **fifth block** (`train_checker_v4.py --fifth-block`). The receptive field grows from about 68 px to about 140 px, about half of a 256 crop, the same share as runs d/f at 128. Run in WSL on the GPU, about 16–17 s per epoch, 200 epochs in about 1 h. Model, log and predictions (`predictions-test-full-h.csv`) are in `dataset/prepared-all-256`.
+
+Result: **better than g, still below f.**
+- Test 990/1400, macro-F1 **0.660** (g: 0.609, f: 0.681). 6/7/8 correct 183/672/135 (f: 146/717/165).
+- Best validation 0.685 at ep 157 (f: 0.690). Validation, epochs 151–200: mean 0.600, range 0.52–0.69 (g: 0.535, 0.48–0.61; f: 0.640, 0.55–0.69).
+- Training loss 1.11 → 0.31, back to f's level (g: 0.44).
+- The errors moved towards 6. 6 recall is the best of any run (183/245), but 7 called 6 is high again (171; f: 88, g: 194), and 8 called 7 rose (108; f: 80). 7 called 8 fell (67; f: 105). This looks like a different balance between the classes, not a better model.
+- By lighting: dim recovered the most from g (F1 0.483 → 0.579) but is still below f (0.619). Lamp is the only condition slightly above f (0.666 vs 0.647), within noise.
+- Stage 1 only: 379/560, macro-F1 0.682, 6/7/8 correct 0.71/0.74/0.59 (f: 0.687).
+- Boards: 0/45 fixed, 15/15 false alarms.
+
+Reading: the receptive field explained run g's drop, since the loss and most of the test score came back. But at the same share of the pit seen, 256 crops gave nothing over 128, and each run takes twice as long. Runs d, f and h all top out at about 0.69 validation with a training loss of about 0.30, whatever the depth or crop size, so crop size is not the limit. Keep 128 crops with run f's setup as the base model. Next (from run g's guide): look at the misread natural 7s by eye, to see whether the errors come from the data (labels, occlusion, alignment) rather than the model.
 
 Rule: no pretrained models; train from scratch only.

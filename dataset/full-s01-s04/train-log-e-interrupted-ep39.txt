@@ -1,0 +1,123 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797086135.361494    5592 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797086138.704414    5592 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+Training pits per class: {6: 475, 7: 1850, 8: 475}
+I0000 00:00:1797086145.167713    5592 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+Epoch 1/200
+epoch 1: validation macro-F1 0.094
+88/88 - 48s - 542ms/step - loss: 1.1230
+Epoch 2/200
+epoch 2: validation macro-F1 0.094
+88/88 - 40s - 458ms/step - loss: 1.0783
+Epoch 3/200
+epoch 3: validation macro-F1 0.141
+88/88 - 41s - 469ms/step - loss: 1.0636
+Epoch 4/200
+epoch 4: validation macro-F1 0.168
+88/88 - 40s - 453ms/step - loss: 1.0373
+Epoch 5/200
+epoch 5: validation macro-F1 0.344
+88/88 - 41s - 462ms/step - loss: 1.0035
+Epoch 6/200
+epoch 6: validation macro-F1 0.340
+88/88 - 40s - 460ms/step - loss: 0.9850
+Epoch 7/200
+epoch 7: validation macro-F1 0.125
+88/88 - 40s - 457ms/step - loss: 0.9620
+Epoch 8/200
+epoch 8: validation macro-F1 0.103
+88/88 - 40s - 458ms/step - loss: 0.9603
+Epoch 9/200
+epoch 9: validation macro-F1 0.361
+88/88 - 40s - 458ms/step - loss: 0.9398
+Epoch 10/200
+epoch 10: validation macro-F1 0.351
+88/88 - 41s - 464ms/step - loss: 0.9400
+Epoch 11/200
+epoch 11: validation macro-F1 0.240
+88/88 - 41s - 467ms/step - loss: 0.9384
+Epoch 12/200
+epoch 12: validation macro-F1 0.286
+88/88 - 42s - 481ms/step - loss: 0.9338
+Epoch 13/200
+epoch 13: validation macro-F1 0.263
+88/88 - 42s - 476ms/step - loss: 0.9224
+Epoch 14/200
+epoch 14: validation macro-F1 0.155
+88/88 - 42s - 473ms/step - loss: 0.9027
+Epoch 15/200
+epoch 15: validation macro-F1 0.436
+88/88 - 41s - 471ms/step - loss: 0.9249
+Epoch 16/200
+epoch 16: validation macro-F1 0.464
+88/88 - 42s - 474ms/step - loss: 0.9042
+Epoch 17/200
+epoch 17: validation macro-F1 0.138
+88/88 - 42s - 474ms/step - loss: 0.9143
+Epoch 18/200
+epoch 18: validation macro-F1 0.210
+88/88 - 40s - 453ms/step - loss: 0.8982
+Epoch 19/200
+epoch 19: validation macro-F1 0.227
+88/88 - 42s - 478ms/step - loss: 0.9006
+Epoch 20/200
+epoch 20: validation macro-F1 0.527
+88/88 - 41s - 470ms/step - loss: 0.8955
+Epoch 21/200
+epoch 21: validation macro-F1 0.561
+88/88 - 35s - 393ms/step - loss: 0.8678
+Epoch 22/200
+epoch 22: validation macro-F1 0.100
+88/88 - 35s - 402ms/step - loss: 0.8782
+Epoch 23/200
+epoch 23: validation macro-F1 0.337
+88/88 - 34s - 392ms/step - loss: 0.8700
+Epoch 24/200
+epoch 24: validation macro-F1 0.219
+88/88 - 34s - 388ms/step - loss: 0.8591
+Epoch 25/200
+epoch 25: validation macro-F1 0.157
+88/88 - 33s - 370ms/step - loss: 0.8407
+Epoch 26/200
+epoch 26: validation macro-F1 0.527
+88/88 - 32s - 368ms/step - loss: 0.8594
+Epoch 27/200
+epoch 27: validation macro-F1 0.481
+88/88 - 33s - 370ms/step - loss: 0.8361
+Epoch 28/200
+epoch 28: validation macro-F1 0.537
+88/88 - 32s - 368ms/step - loss: 0.8438
+Epoch 29/200
+epoch 29: validation macro-F1 0.411
+88/88 - 33s - 373ms/step - loss: 0.8088
+Epoch 30/200
+epoch 30: validation macro-F1 0.470
+88/88 - 33s - 371ms/step - loss: 0.8233
+Epoch 31/200
+epoch 31: validation macro-F1 0.398
+88/88 - 33s - 372ms/step - loss: 0.8223
+Epoch 32/200
+epoch 32: validation macro-F1 0.316
+88/88 - 32s - 369ms/step - loss: 0.7947
+Epoch 33/200
+epoch 33: validation macro-F1 0.567
+88/88 - 33s - 373ms/step - loss: 0.7905
+Epoch 34/200
+epoch 34: validation macro-F1 0.446
+88/88 - 33s - 373ms/step - loss: 0.7971
+Epoch 35/200
+epoch 35: validation macro-F1 0.315
+88/88 - 33s - 377ms/step - loss: 0.7920
+Epoch 36/200
+epoch 36: validation macro-F1 0.438
+88/88 - 38s - 431ms/step - loss: 0.7664
+Epoch 37/200
+epoch 37: validation macro-F1 0.572
+88/88 - 36s - 414ms/step - loss: 0.7715
+Epoch 38/200
+epoch 38: validation macro-F1 0.196
+88/88 - 34s - 382ms/step - loss: 0.7595
+Epoch 39/200
