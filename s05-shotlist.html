@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>s05 Shot List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#eef0f2; --panel:#ffffff; --ink:#1d2329; --muted:#5b6670; --line:#d5dade;
+  --wood:#6b4a2f; --wood-2:#8a6443; --pit:#f6efe4; --pit-ink:#2a1d12;
+  --lamp:#4a6fa5; --lamp-soft:#e1e9f5; --from:#c0392b; --from-soft:#fbe3e0; --to:#1f7a4d; --to-soft:#dff3e8;
+  --done:#1f7a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#14181c; --panel:#1d2329; --ink:#e8ecef; --muted:#9aa6b1; --line:#2f3841;
+    --wood:#4a3321; --wood-2:#5e432c; --pit:#2b2219; --pit-ink:#f3e7d6;
+    --lamp:#7f9fd6; --lamp-soft:#1f2b3d; --from:#ff7b6b; --from-soft:#4a2320; --to:#5fd39a; --to-soft:#173a2a;
+    --done:#5fd39a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#14181c; --panel:#1d2329; --ink:#e8ecef; --muted:#9aa6b1; --line:#2f3841;
+  --wood:#4a3321; --wood-2:#5e432c; --pit:#2b2219; --pit-ink:#f3e7d6;
+  --lamp:#7f9fd6; --lamp-soft:#1f2b3d; --from:#ff7b6b; --from-soft:#4a2320; --to:#5fd39a; --to-soft:#173a2a;
+  --done:#5fd39a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;padding:0 16px}
+.wrap{max-width:560px;margin:0 auto;padding-block:8px 48px;display:flex;flex-direction:column;gap:16px}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.01em}
+h1{font-size:32px;line-height:1.1;margin:8px 0 0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.meter{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--lamp);transition:width .2s}
+.count{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-variant-numeric:tabular-nums;min-width:72px;text-align:right}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+summary{font-weight:700;cursor:pointer}
+ul.rules{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.card.complete{border-color:var(--done)}
+.head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.head h2{font-size:30px;margin:0;line-height:1}
+.tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:var(--lamp-soft);color:var(--ink)}
+.step{margin-left:auto;color:var(--muted);font-size:14px}
+.do{margin:0}
+.do b.f{color:var(--from)} .do b.t{color:var(--to)}
+.board{background:linear-gradient(var(--wood-2),var(--wood));border-radius:40px;padding:10px 12px;display:grid;gap:6px}
+.row{display:grid;grid-template-columns:auto repeat(7,1fr);gap:4px;align-items:center}
+.rl{color:#f3e7d6;font-size:11px;font-weight:700;width:14px}
+.pit{aspect-ratio:1;max-width:100%;border-radius:50%;background:var(--pit);color:var(--pit-ink);display:grid;place-items:center;position:relative;border:2px solid transparent}
+.pit .num{font-size:22px;line-height:1}
+.pit small{position:absolute;bottom:-1px;font-size:9px;opacity:.6}
+.pit.c6{box-shadow:inset 0 0 0 2px #7aa7d6}
+.pit.c8{box-shadow:inset 0 0 0 2px #d88b3a}
+.pit.from{background:var(--from-soft);border-color:var(--from)}
+.pit.to{background:var(--to-soft);border-color:var(--to)}
+.tally{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.legend{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.legend .l6::before{box-shadow:inset 0 0 0 2px #7aa7d6} .legend .l8::before{box-shadow:inset 0 0 0 2px #d88b3a}
+.shots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.shots button{font:700 18px "Barlow Condensed",sans-serif;height:52px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.shots button[aria-pressed="true"]{background:var(--done);border-color:var(--done);color:var(--panel)}
+.shots button:focus-visible,.reset:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.after{margin:0;font-size:14px;color:var(--muted)}
+.after strong{color:var(--ink)}
+.divider small{display:block;font-weight:400;letter-spacing:0;text-transform:none;font-size:14px;margin-top:2px}
+.divider{font:700 13px "Atkinson Hyperlegible",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 0 -4px}
+.foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.reset{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.reset.danger{border-color:var(--from);color:var(--from)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>s05 · all-6 and all-8 boards</h1>
+    <p class="sub">12 rows × 5 shots = 60 photos, for training only. Shoot top to bottom: daylight, then lamp, then dim. Tap a number after each good shot.</p>
+  </header>
+
+  <div class="bar" role="status">
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <div class="count" id="count">0 / 60</div>
+  </div>
+
+  <details open id="rules">
+    <summary>Before you start</summary>
+    <ul class="rules">
+      <li>You need <strong>112 shells</strong> (14 more than a standard set). An all-6 board uses 84, and an all-8 board uses 112.</li>
+      <li>To switch rows, keep the <strong>28 spare shells</strong> beside the board: <strong>add 2 to every pit</strong> for an 8 row, and <strong>take 2 out of every pit</strong> for a 6 row.</li>
+      <li><strong>Natural overlap</strong>: drop the shells in and let them settle. Don't spread them out or pile them up on purpose.</li>
+      <li>Camera: JPG, <strong>no zoom, flash off</strong>. Hold it roughly overhead.</li>
+      <li><strong>Whole board in frame</strong>, board horizontal, <strong>T1 at top-left</strong>. Both end stores visible.</li>
+      <li><strong>Exactly 5 shots per row, in this order.</strong> Photos are matched to rows by order later, so delete a blurry shot on the phone right away and retake it.</li>
+      <li><strong>Before each of the 5 shots</strong>, lift and drop the shells in every pit (same counts), so each shot is a new arrangement.</li>
+      <li><strong>Recount every pit</strong> before the first shot of a row. One wrong pit means a wrong training label.</li>
+    </ul>
+  </details>
+
+  <div class="legend"><span class="l6">ring = 6 shells</span><span class="l8">ring = 8 shells</span></div>
+
+  <div id="cards"></div>
+
+  <div class="foot">
+    <button class="reset" id="reset" type="button">Clear all ticks</button>
+    <span class="tally" id="resetmsg"></span>
+  </div>
+</div>
+
+<script>
+const LIGHT = {
+  daylight: "Window light, lamp off. Do these while it's light out.",
+  lamp: "Lamp on, same lamp position throughout.",
+  dim: "Curtains closed, lights low, lamp off. Pro mode: ISO 3200, 1/4 s, focus set by hand with the lights on, then lights down. 2 s timer."
+};
+const ROWS = [
+  {"id": "26", "lighting": "daylight", "n": 6},
+  {"id": "27", "lighting": "daylight", "n": 8},
+  {"id": "28", "lighting": "daylight", "n": 6},
+  {"id": "29", "lighting": "daylight", "n": 8},
+  {"id": "30", "lighting": "lamp", "n": 6},
+  {"id": "31", "lighting": "lamp", "n": 8},
+  {"id": "32", "lighting": "lamp", "n": 6},
+  {"id": "33", "lighting": "lamp", "n": 8},
+  {"id": "34", "lighting": "dim", "n": 6},
+  {"id": "35", "lighting": "dim", "n": 8},
+  {"id": "36", "lighting": "dim", "n": 6},
+  {"id": "37", "lighting": "dim", "n": 8},
+];
+const TOTAL = ROWS.length * 5;
+const KEY = "s05-shots-v1";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+const cards = document.getElementById("cards");
+cards.style.cssText = "display:flex;flex-direction:column;gap:16px";
+
+function pitRow(label, n){
+  const row = document.createElement("div"); row.className = "row";
+  row.innerHTML = `<span class="rl">${label}</span>`;
+  for (let i = 1; i <= 7; i++) {
+    const p = document.createElement("div");
+    p.className = "pit c" + n;
+    p.innerHTML = `<span class="num">${n}</span><small>${label}${i}</small>`;
+    p.setAttribute("aria-label", `${label}${i}: ${n} shells`);
+    row.appendChild(p);
+  }
+  return row;
+}
+
+ROWS.forEach((r, idx) => {
+  if (idx === 0 || ROWS[idx-1].lighting !== r.lighting) {
+    const d = document.createElement("div"); d.className = "divider";
+    d.innerHTML = `${r.lighting}<small>${LIGHT[r.lighting]}</small>`;
+    cards.appendChild(d);
+  }
+  const card = document.createElement("section"); card.className = "card"; card.id = "row" + r.id;
+  const prev = ROWS[idx-1];
+
+  let doText;
+  if (!prev) doText = `Put <b class="t">${r.n} shells</b> in every pit.`;
+  else if (prev.n < r.n) doText = `Add <b class="t">2 shells</b> to every pit (6 → 8).`;
+  else doText = `Take <b class="f">2 shells</b> out of every pit (8 → 6).`;
+
+  const head = document.createElement("div"); head.className = "head";
+  head.innerHTML = `<h2>s05-${r.id}</h2><span class="tag">all ${r.n} · ${r.lighting}</span><span class="step">${idx+1} of ${ROWS.length}</span>`;
+  const p = document.createElement("p"); p.className = "do"; p.innerHTML = doText;
+
+  const board = document.createElement("div"); board.className = "board";
+  board.appendChild(pitRow("T", r.n)); board.appendChild(pitRow("B", r.n));
+
+  const tally = document.createElement("div"); tally.className = "tally";
+  tally.textContent = `Check: 14 pits of ${r.n} · total ${14 * r.n}`;
+
+  const shots = document.createElement("div"); shots.className = "shots";
+  for (let k = 1; k <= 5; k++) {
+    const b = document.createElement("button"); b.type = "button"; b.id = `s${r.id}-${k}`;
+    b.textContent = `${r.id}-${k}`;
+    b.setAttribute("aria-label", `Shot ${k} of row ${r.id} taken`);
+    b.addEventListener("click", () => {
+      const key = `${r.id}-${k}`; state[key] = !state[key]; save(); render();
+    });
+    shots.appendChild(b);
+  }
+
+  card.append(head, p, board, tally, shots);
+  cards.appendChild(card);
+});
+
+function render(){
+  let total = 0;
+  ROWS.forEach(r => {
+    let n = 0;
+    for (let k = 1; k <= 5; k++) {
+      const on = !!state[`${r.id}-${k}`]; if (on) n++;
+      document.getElementById(`s${r.id}-${k}`).setAttribute("aria-pressed", on);
+    }
+    total += n;
+    document.getElementById("row" + r.id).classList.toggle("complete", n === 5);
+  });
+  document.getElementById("count").textContent = `${total} / ${TOTAL}`;
+  document.getElementById("meter").style.width = (total / TOTAL * 100) + "%";
+}
+render();
+
+const reset = document.getElementById("reset"), msg = document.getElementById("resetmsg");
+let armed = false, timer;
+reset.addEventListener("click", () => {
+  if (!armed) {
+    armed = true; reset.classList.add("danger"); reset.textContent = "Tap again to clear";
+    timer = setTimeout(() => { armed = false; reset.classList.remove("danger"); reset.textContent = "Clear all ticks"; }, 4000);
+    return;
+  }
+  clearTimeout(timer); armed = false; state = {}; save(); render();
+  reset.classList.remove("danger"); reset.textContent = "Clear all ticks"; msg.textContent = "Cleared.";
+});
+</script>
+</body>
+</html>
