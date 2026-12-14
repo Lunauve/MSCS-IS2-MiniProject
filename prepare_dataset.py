@@ -195,7 +195,8 @@ def prepare(manifest, calibration, output, folders, only_stage=None, size=128):
                 if not row_id.startswith(session):
                     raise ValueError(f"{row_id}: the name does not start with its session {session}")
                 counts = [int(row[pit]) for pit in PITS]
-                if not set(counts) <= {6, 7, 8} or sum(counts) != 98:
+                # s05 rows are uniform all-6 / all-8 boards, so only mixed boards must total 98
+                if not set(counts) <= {6, 7, 8} or (sum(counts) != 98 and len(set(counts)) != 1):
                     raise ValueError(f"{row_id}: recheck the recorded counts")
                 for path in photos[row_id]:
                     photo = load_photo(path)
