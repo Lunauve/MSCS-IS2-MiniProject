@@ -32,6 +32,7 @@ The first model runs on the real split. Each run changes one thing from the run 
 | f | same as e, on the GPU (WSL2), `--skip-baseline` | `full-f.keras` | `train-log-f.txt` | 1.12 → 0.31 (same as d) | 0.690 (ep 159) | 1028/1400 | 0.681 | 146/245, 717/910, 165/245 |
 | g | same as f, on 256 crops (`dataset/prepared-all-256`) | `full-g.keras` (in `prepared-all-256`) | `train-log-g.txt` (in `prepared-all-256`) | 1.11 → 0.44 | 0.642 (ep 106) | 909/1400 | 0.609 | 147/245, 601/910, 161/245 |
 | h | `train_checker_v4.py --fifth-block --epochs 200 --skip-baseline` on 256 crops (cosine schedule, augmentation on, GPU) | `full-h.keras` (in `prepared-all-256`) | `train-log-h.txt` (in `prepared-all-256`) | 1.11 → 0.31 (same as f) | 0.685 (ep 157) | 990/1400 | 0.660 | 183/245, 672/910, 135/245 |
+| i | same as f, on `full-s01-s05` (adds s05: all-6 / all-8 boards, train only) | `full-i.keras` (in `full-s01-s05`) | `train-log-i.txt` (in `full-s01-s05`) | 1.11 → 0.26 | 0.669 (ep 129) | 887/1400 | 0.618 | 199/245, 507/910, 181/245 |
 
 Test by lighting (accuracy / macro-F1):
 
@@ -42,6 +43,7 @@ Test by lighting (accuracy / macro-F1):
 | f | 0.780 / 0.743 | 0.721 / 0.647 | 0.668 / 0.619 |
 | g | 0.670 / 0.649 | 0.713 / 0.640 | 0.482 / 0.483 |
 | h | 0.725 / 0.693 | 0.721 / 0.666 | 0.643 / 0.579 |
+| i | 0.571 / 0.577 | 0.664 / 0.634 | 0.696 / 0.662 |
 
 The OpenCV baseline scored 141/1400 (macro-F1 0.149; dim 0/280).
 
@@ -108,3 +110,56 @@ Result: **better than g, still below f.**
 Reading: the receptive field explained run g's drop, since the loss and most of the test score came back. But at the same share of the pit seen, 256 crops gave nothing over 128, and each run takes twice as long. Runs d, f and h all top out at about 0.69 validation with a training loss of about 0.30, whatever the depth or crop size, so crop size is not the limit. Keep 128 crops with run f's setup as the base model. Next (from run g's guide): look at the misread natural 7s by eye, to see whether the errors come from the data (labels, occlusion, alignment) rather than the model.
 
 Rule: no pretrained models; train from scratch only.
+
+## Dataset with s05 (2026-12-15)
+`dataset/full-s01-s05/pits.csv` is built the same way, joining `prepared-s01` to `prepared-s05` (128 crops). The first 5,600 rows are identical to this folder's `pits.csv`, so the old runs stay reproducible. s05 is a training-only session of all-6 and all-8 boards (rows 26–37: daylight, lamp and dim, 5 shots each, 840 pits) that makes the 6s and 8s less rare in training. Validation and test are unchanged.
+
+| Split | Pits | 6 / 7 / 8 |
+|---|---|---|
+| train | 3,640 | 895 / 1,850 / 895 |
+| validation | 1,400 | unchanged |
+| test | 1,400 | 245 / 910 / 245 |
+
+Train is now less skewed toward 7 (6 and 8 each about 25%, up from 17%). To read the effect, retrain run f's setup on this file and compare per-class recall with run f, especially 7 called 6 or 8.
+
+**Run i (2026-12-15).** Run f's setup (`train_checker_v3.py --extra-block --epochs 200 --skip-baseline`, seed 0, GPU), with one change: the training data is `dataset/full-s01-s05/pits.csv`, which adds s05. Model, log and predictions (`predictions-test-full-i.csv`) are in `dataset/full-s01-s05`. About 10 s per epoch (114 steps instead of 88), 200 epochs in about 35 min.
+
+Result: **worse than f.**
+- Test 887/1400, macro-F1 **0.618** (f: 0.681). 6/7/8 correct 199/507/181 (f: 146/717/165).
+- Best validation 0.669 at ep 129 (f: 0.690). Validation, epochs 151–200: mean 0.634, range 0.59–0.66 (f: 0.640).
+- Training loss 1.11 → 0.26, the lowest of any run (f: 0.31).
+- 6 and 8 recall rose, but 7s are now called 6 (209; f: 88) or 8 (194; f: 105) far more often.
+- By lighting, the drop is almost all daylight: 7 called 6 or 8 went from 78 (f) to 224. Dim improved (F1 0.619 → 0.662) and lamp held level (0.647 → 0.634).
+- Rescaling the predicted probabilities back to run f's training class balance (a check, not a new model) gives 953/1400, F1 0.647. That is still below f, so the drop is not just the shift in class balance.
+- Boards: 0/45 fixed, 15/15 false alarms.
+
+Reading: s05 is a **shortcut**. Every s05 pit is 6 or 8, never 7, so anything that marks a crop as s05 also tells the model "not 7". The s05 daylight crops have nearly the same colour as the s04 (test) daylight crops (mean RGB 199/178/146 vs 202/180/148, blue/red 0.73 for both), while s01–s03 daylight are cooler or darker. The model learned "looks like s05 daylight → not 7" and applied it to the test 7s. Dim, where s05 looks like every other session (same ISO 3200, 1/4 s), gained from the extra 6s and 8s. Keep run f as the base model. If s05 is used again, it needs 7s in the same sessions and lighting (mixed boards, as in s01–s04), so session look no longer predicts the count.
+
+
+## New split: s01–s05 pooled (2026-12-15)
+`dataset/full-s01-s05-resplit/pits.csv` has the same 6,440 pits as `full-s01-s05`, with a new split. All five sessions are pooled and re-split **by set** (a set is one board setup, with all its 5 shots and 70 crops), so no setup appears in two splits. `split-by-set.csv` lists each set with its old and new split. `labels.csv` is unchanged, so runs c–i stay reproducible.
+
+How it was made: the sets are grouped by stage, lighting and overlap (12 groups). In each group about 20% go to validation, 20% to test and the rest to train (groups of 4 → 2/1/1, 8 → 4/2/2, 10 → 6/2/2, 20 → 12/4/4; the 2 dim stacked sets → 1 train, 1 test). In each lighting, s05 puts one all-6 and one all-8 board in train and one of each in validation and test. Of 5,000 random shuffles, seed 3784 was kept because it gave the most even mix of sessions and of 6/7/8 across the splits.
+
+| Split | Sets | Pits | 6 / 7 / 8 | Daylight / lamp / dim | s01 / s02 / s03 / s04 / s05 |
+|---|---|---|---|---|---|
+| train | 51 | 3,570 | 715 / 2,140 / 715 | 1,400 / 1,400 / 770 | 910 / 980 / 630 / 630 / 420 |
+| validation | 20 | 1,400 | 350 / 770 / 280 | 560 / 560 / 280 | 350 / 350 / 280 / 210 / 210 |
+| test | 21 | 1,470 | 305 / 790 / 375 | 560 / 560 / 350 | 420 / 350 / 210 / 280 / 210 |
+
+What changes in the claim: test is now **held-out board setups**, not a held-out session. Every session, including s05, appears in train, so a session-level cue (like the s05 colour shortcut of run i) can no longer hurt the test score, but it can also help it. Scores on this split are not directly comparable with runs c–i (different test pits).
+
+**Run j (2026-12-15).** Run f's setup (`train_checker_v3.py --extra-block --epochs 200 --skip-baseline`, seed 0, GPU) on the **new pooled split** (`dataset/full-s01-s05-resplit`). Model `full-j.keras`, log `train-log-j.txt` and predictions `predictions-test-full-j.csv` are in that folder. About 8–9 s per epoch, 200 epochs in about 30 min. The test set is different from runs c–i (1,470 pits from 21 held-out board setups), so the numbers are not directly comparable.
+
+| Run | Training loss (ep 1 → 200) | Best val macro-F1 | Val ep 151–200 | Test per-pit | Test macro-F1 | 6 / 7 / 8 correct |
+|---|---|---|---|---|---|---|
+| j | 1.11 → 0.29 | 0.754 (ep 122) | mean 0.729, range 0.69–0.75 | 1072/1470 | **0.710** | 251/305, 624/790, 197/375 |
+
+- By lighting (accuracy / macro-F1): daylight 0.762 / 0.749, lamp 0.745 / 0.704, dim 0.651 / 0.631.
+- By session (accuracy): s01 0.714, s02 0.731, s03 0.729, s04 0.786, s05 0.681. The s05 boards are not easier than the rest, so the s05 colour cue does not inflate the score here.
+- Without the s05 test boards: 929/1260, macro-F1 0.689; 6/7/8 correct 188/235, 624/790, 117/235.
+- Main error: 8 called 7 (167 of 375 true 8s). 7 called 6 is next (125).
+- Validation is much steadier late than in any earlier run (range 0.69–0.75 over the last 50 epochs).
+- Boards: 0/35 fixed, 15/15 false alarms.
+
+Reading: on the pooled split, the model reaches test macro-F1 0.710 and validation about 0.73. That is the best so far, but part of the gain is the easier claim: test is held-out setups from sessions seen in training, not a held-out session. Without s05's boards the score (0.689) is about the same as run f on the old split (0.681). So adding s05 no longer hurts once every session has some sets in each split, but most of the jump comes from the split, not the model. 8s are the weakest class (53% recall), mostly called 7.
