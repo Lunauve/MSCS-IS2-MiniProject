@@ -43,7 +43,7 @@ def load(prepared, splits=None):
     return data
 
 
-def build_model(augment=True, extra_block=False, size=128, fifth_block=False):
+def build_model(augment=True, extra_block=False, size=128, fifth_block=False, quadrant_pooling=False):
     import keras
     from keras import layers
 
@@ -76,11 +76,18 @@ def build_model(augment=True, extra_block=False, size=128, fifth_block=False):
         if i:
             stages.append(layers.MaxPooling2D(2))
         stages.extend(block(f))
+    if quadrant_pooling:
+        side = size // (2 ** (len(filters) - 1))
+        if side < 2 or side % 2:
+            raise ValueError("Quadrant pooling requires an even final feature map size")
+        pooling = [layers.AveragePooling2D(side // 2, name="quadrant_averages"), layers.Flatten()]
+    else:
+        pooling = [layers.GlobalAveragePooling2D()]
     return keras.Sequential([
         keras.Input((size, size, 3)),
         *augmentation,
         *stages,
-        layers.GlobalAveragePooling2D(),
+        *pooling,
         layers.Dense(len(COUNTS), activation="softmax"),
     ])
 
@@ -161,7 +168,7 @@ def fit_baseline(images, counts):
     return best[1:]
 
 
-def report(name, rows, true, predicted, probabilities=None, margin=np.log(2)):
+def report(name, rows, true, predicted, probabilities=None, margin=np.log(2), board_metrics=True):
     n = len(true)
     print(f"\n== {name} ==")
     print(f"Per-pit accuracy: {(predicted == true).sum()}/{n}   macro-F1 {macro_f1(true, predicted):.3f}")
@@ -186,6 +193,8 @@ def report(name, rows, true, predicted, probabilities=None, margin=np.log(2)):
                 pits = np.array([row.get(condition) == value for row in rows])
                 print(f"  {value:<12} {(predicted[pits] == true[pits]).sum()}/{pits.sum()}")
 
+    if not board_metrics:
+        return
     print("Board rule: per-pit counts")
     report_boards(rows, true, predicted, decide)
     if probabilities is not None:
@@ -221,16 +230,17 @@ def report_boards(rows, true, predicted, board_rule):
         print(f"Unsupported-pattern rate: {unsupported}/{scored}")
 
 
-def evaluate_cnn(model, split, data, margin):
+def evaluate_cnn(model, split, data, margin, board_metrics=True):
     rows, x, y = data[split]
     probabilities = model.predict(x, verbose=0)
     cnn = np.array(COUNTS)[probabilities.argmax(axis=1)]
-    report(f"CNN on {split}", rows, y, cnn, probabilities, margin)
+    report(f"CNN on {split}", rows, y, cnn, probabilities, margin, board_metrics)
     return cnn, probabilities
 
 
 def main(prepared, model_path, epochs, seed, augment, extra_block, baseline=True,
-         fifth_block=False, eight_weight=1.25, margin=np.log(2), evaluate_model=None):
+         fifth_block=False, eight_weight=1.25, margin=np.log(2), evaluate_model=None,
+         quadrant_pooling=False, board_metrics=True):
     import keras
 
     class KeepBestMacroF1(keras.callbacks.Callback):
@@ -249,7 +259,7 @@ def main(prepared, model_path, epochs, seed, augment, extra_block, baseline=True
     keras.utils.set_random_seed(seed)
     if evaluate_model is not None:
         model = keras.models.load_model(evaluate_model, compile=False)
-        evaluate_cnn(model, "validation", load(prepared, {"validation"}), margin)
+        evaluate_cnn(model, "validation", load(prepared, {"validation"}), margin, board_metrics)
         return
     data = load(prepared)
     if "train" not in data or "validation" not in data:
@@ -266,7 +276,7 @@ def main(prepared, model_path, epochs, seed, augment, extra_block, baseline=True
     print("Training pits per class:", dict(zip(COUNTS, frequency.tolist())))
 
     # The input size follows the crops (128 up to run f, 256 from run g).
-    model = build_model(augment, extra_block, train_x.shape[1], fifth_block=fifth_block)
+    model = build_model(augment, extra_block, train_x.shape[1], fifth_block, quadrant_pooling)
     # Cosine decay: the rate falls smoothly from 0.001 to 0.00001 over all epochs, so the late
     # epochs take small steps and the model settles instead of jumping between good and bad epochs.
     steps = epochs * int(np.ceil(len(train_y) / 32))
@@ -280,7 +290,7 @@ def main(prepared, model_path, epochs, seed, augment, extra_block, baseline=True
     )
     model = keras.models.load_model(model_path)
     print(f"Saved the best epoch to {model_path}")
-    val_cnn, val_probabilities = evaluate_cnn(model, "validation", data, margin)
+    val_cnn, val_probabilities = evaluate_cnn(model, "validation", data, margin, board_metrics)
 
     if baseline:
         settings = fit_baseline(np.concatenate([train_x, val_x]), np.concatenate([train_y, val_y]))
@@ -294,10 +304,10 @@ def main(prepared, model_path, epochs, seed, augment, extra_block, baseline=True
     if split == "validation":
         cnn, probabilities = val_cnn, val_probabilities
     else:
-        cnn, probabilities = evaluate_cnn(model, split, data, margin)
+        cnn, probabilities = evaluate_cnn(model, split, data, margin, board_metrics)
     if baseline:
         base = baseline_counts(x, *settings)
-        report(f"OpenCV baseline on {split}", rows, y, base)
+        report(f"OpenCV baseline on {split}", rows, y, base, board_metrics=board_metrics)
     else:
         # Leave the full run's predictions file (with the baseline column) alone.
         base = [""] * len(y)

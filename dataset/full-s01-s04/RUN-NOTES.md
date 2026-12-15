@@ -20,6 +20,8 @@ The first model runs on the real split. Each run changes one thing from the run 
 | `train_checker_v2.py` | Copy of `train_checker.py`. Every block has **two** convs, each followed by **batch normalization** (conv → BN → ReLU). `--extra-block` gives 4 blocks (16, 32, 64, 128 filters). Everything else is the same. 295k parameters. | run d |
 | `train_checker_v3.py` | Copy of `train_checker_v2.py` (same model). Adds a **cosine learning-rate schedule**: the rate starts at 0.001 (Adam default) and falls smoothly to 0.00001 at the last epoch (`CosineDecay`, alpha 0.01). The first version (commit `d5d1487`) used `ReduceLROnPlateau` on the training loss instead; see run e0. | e0 (first version), e |
 | `train_checker_v4.py` | Copy of `train_checker_v3.py` (same schedule). Adds `--fifth-block`: five blocks (16, 32, 64, 128, 128 filters), with 2×2 max pooling between blocks. The receptive field grows from about 68 px to about 140 px. On 256 crops, the last block gives 16×16 maps before global average pooling. `--fifth-block` already includes the fourth block, so `--extra-block` is not needed. | h |
+| `train_checker_v5.py` | Copy of `train_checker_v4.py` (same model and schedule). The frequency-balanced class weight for 8 is multiplied by `--eight-weight` (default 1.25; run j is 1.0). Reports two board rules: per-pit counts, and a probability comparison that ranks all-sevens against every 8-to-6 move by summed log probabilities (`--board-margin`, default ln 2). `--evaluate-model` scores a saved checkpoint on validation. | k |
+| `train_checker_v6.py` | Uses the v5 model and weights, trained with its own loop. Adds an auxiliary **ranking loss** (`--rank-weight`, default 0.25): each step also feeds one moved training board (14 pits) and trains the model to pick out which of the 14 pits holds the 8 and which holds the 6 (a softmax over the pits of log p(8) − log p(7), and of log p(6) − log p(7)). The saved checkpoint is the epoch with the most validation moved photos whose top-ranked pair is the true move, with macro-F1 as the tie-break. A third board rule (accept / move / recount) uses thresholds fitted on the validation setups and frozen before test. The checkpoint has no optimizer state, so it is about a third the size of a v5 one. | l |
 
 ## Runs (2026-12-12, seed 0, CPU; run c about 10 s per epoch, run d about 50 s)
 
@@ -163,3 +165,35 @@ What changes in the claim: test is now **held-out board setups**, not a held-out
 - Boards: 0/35 fixed, 15/15 false alarms.
 
 Reading: on the pooled split, the model reaches test macro-F1 0.710 and validation about 0.73. That is the best so far, but part of the gain is the easier claim: test is held-out setups from sessions seen in training, not a held-out session. Without s05's boards the score (0.689) is about the same as run f on the old split (0.681). So adding s05 no longer hurts once every session has some sets in each split, but most of the jump comes from the split, not the model. 8s are the weakest class (53% recall), mostly called 7.
+
+**Run k (2026-12-15).** Run j's setup (`--extra-block --epochs 200 --skip-baseline`, seed 0, GPU, pooled split), with one change: `train_checker_v5.py`, which multiplies the class weight for 8 by **1.25**. Model `full-k.keras`, log `train-log-k.txt` and predictions `predictions-test-full-k.csv` are in `dataset/full-s01-s05-resplit`. About 9–10 s per epoch.
+
+**Run l (2026-12-16).** Run k's setup (`train_checker_v6.py --extra-block --skip-baseline`, 200 epochs, seed 0, GPU, 8-weight 1.25), with one change: the **ranking loss** (`--rank-weight 0.25`, 130 moved training photos). The checkpoint is epoch 124 (16/35 validation top pairs, macro-F1 0.746), chosen by top pairs, not by macro-F1. Model `full-l.keras`, log `train-log-l.txt` and predictions `predictions-test-full-l.csv` are in `dataset/full-s01-s05-resplit`. Its training loss includes the ranking term, so it is not comparable with the other runs' loss.
+
+| Run | Training loss (ep 1 → 200) | Best val macro-F1 | Val ep 151–200 | Test per-pit | Test macro-F1 | 6 / 7 / 8 correct |
+|---|---|---|---|---|---|---|
+| j | 1.11 → 0.29 | 0.754 (ep 122) | mean 0.729, range 0.69–0.75 | 1072/1470 | 0.710 | 251/305, 624/790, 197/375 |
+| k | 1.20 → 0.31 | 0.767 (ep 170) | mean 0.753, range 0.72–0.77 | 1116/1470 | **0.742** | 222/305, 657/790, 237/375 |
+| l | 1.84 → 0.45 (pit + ranking) | 0.756 (ep 187); saved ep 124: 0.746 | mean 0.741, range 0.69–0.76 | 1110/1470 | 0.739 | 215/305, 649/790, 246/375 |
+
+Test by lighting (accuracy / macro-F1) and without the s05 boards:
+
+| Run | Daylight | Lamp | Dim | Without s05 (per-pit, macro-F1) | Without s05: 6 / 7 / 8 |
+|---|---|---|---|---|---|
+| j | 0.762 / 0.749 | 0.745 / 0.704 | 0.651 / 0.631 | 929/1260, 0.689 | 188/235, 624/790, 117/235 |
+| k | 0.798 / 0.781 | 0.755 / 0.715 | 0.703 / 0.696 | 958/1260, 0.713 | 165/235, 657/790, 136/235 |
+| l | 0.804 / 0.777 | 0.738 / 0.691 | 0.706 / 0.686 | 953/1260, 0.711 | 161/235, 649/790, 143/235 |
+
+- k by session (accuracy): s01 0.750, s02 0.791, s03 0.719, s04 0.768, s05 0.752. l: s01 0.700, s02 0.823, s03 0.724, s04 0.782, s05 0.748.
+- Main errors: k: 8 called 7 (132 of 375 true 8s), then 7 called 6 and 6 called 7 (80 each). l: 8 called 7 (123), 6 called 7 (88), 7 called 6 (72). Run j had 167 eights called 7.
+- Boards on test (35 moved, 15 correct), old rules. k: per-pit counts 0/35 fixed, 14/15 false alarms; probability comparison 4/35 fixed, 14/15 false alarms. l: per-pit counts 2/35, 15/15; probability comparison 4/35, 15/15.
+- Run l, v6 board rule (thresholds fitted on validation: accept below 1, move above 3, log margin ln 2):
+
+| Split | Exact top pair (moved photos) | Correct boards (15) | Moved boards (35) |
+|---|---|---|---|
+| validation, each setup held out of threshold fitting | 16/35 (7/7 setups with a hit) | 9 accepted, 6 recount | 4 exact move, 3 wrong instruction, 4 missed move, 24 recount |
+| test | 8/35 (4/7 setups with a hit) | 4 accepted, 11 recount | 2 exact move, 1 wrong instruction, 5 missed move, 27 recount |
+
+- In run l, validation top pairs peaked at epochs 111–142 (14–16/35) and fell to 10–11/35 by epoch 200, while macro-F1 kept rising. As the cosine rate falls, the pit loss takes over from the ranking loss.
+
+Reading: the 8-weight (run k) helps. Test macro-F1 rises from 0.710 to 0.742, 8s from 197 to 237 correct, and dim from 0.631 to 0.696, at the cost of some 6s (251 → 222). Without s05 the gain holds (0.689 → 0.713), so it is not an s05 effect. The ranking loss (run l) changes nothing per pit: 6 pits fewer than k out of 1,470, on one seed, is within noise. On boards, the v6 rule never tells the player to move a shell on a correct board (0/15, against 14–15/15 false alarms for the old rules), but it sends 38 of 50 test boards to recount and is wrong on as many boards as it gets right (6 right: 4 accepted, 2 exact moves; 6 wrong: 5 missed moves, 1 wrong instruction). Its validation numbers were optimistic: the checkpoint was picked on validation top pairs and the thresholds were fitted on the same 7 moved setups, and test top pairs halve (16/35 → 8/35). The limit is per-pit accuracy: a board is right only if nearly all 14 pits are, and with about 82% recall on 7s, all 12 unchanged 7s come out right about 0.82¹² ≈ 9% of the time. Run k stays the best pit model. The ranking loss is a negative result; the "recount when unsure" rule is worth keeping as a design for the final checker.
