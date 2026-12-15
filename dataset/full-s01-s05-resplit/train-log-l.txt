@@ -1,0 +1,273 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797371690.252733   12752 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+I0000 00:00:1797371763.495655   12752 gpu_device.cc:2043] Created device /job:localhost/replica:0/task:0/device:GPU:0 with 5590 MB memory:  -> device: 0, name: NVIDIA GeForce RTX 3060 Ti, pci bus id: 0000:0a:00.0, compute capability: 8.6
+Moved training photos: 130; rank weight 0.25; eight-shell multiplier 1.25
+I0000 00:00:1797371774.235903   12811 cuda_dnn.cc:461] Loaded cuDNN version 92900
+Epoch 1/200: loss 1.8356, validation exact top pairs 0/35, macro-F1 0.133
+Epoch 2/200: loss 1.7227, validation exact top pairs 0/35, macro-F1 0.133
+Epoch 3/200: loss 1.6566, validation exact top pairs 2/35, macro-F1 0.133
+Epoch 4/200: loss 1.6540, validation exact top pairs 1/35, macro-F1 0.289
+Epoch 5/200: loss 1.5955, validation exact top pairs 2/35, macro-F1 0.348
+Epoch 6/200: loss 1.5723, validation exact top pairs 2/35, macro-F1 0.339
+Epoch 7/200: loss 1.5534, validation exact top pairs 3/35, macro-F1 0.325
+Epoch 8/200: loss 1.5342, validation exact top pairs 5/35, macro-F1 0.165
+Epoch 9/200: loss 1.5082, validation exact top pairs 3/35, macro-F1 0.479
+Epoch 10/200: loss 1.5186, validation exact top pairs 4/35, macro-F1 0.366
+Epoch 11/200: loss 1.4849, validation exact top pairs 5/35, macro-F1 0.324
+Epoch 12/200: loss 1.4865, validation exact top pairs 7/35, macro-F1 0.566
+Epoch 13/200: loss 1.4892, validation exact top pairs 6/35, macro-F1 0.587
+Epoch 14/200: loss 1.4573, validation exact top pairs 3/35, macro-F1 0.410
+Epoch 15/200: loss 1.4287, validation exact top pairs 7/35, macro-F1 0.118
+Epoch 16/200: loss 1.4456, validation exact top pairs 4/35, macro-F1 0.332
+Epoch 17/200: loss 1.4469, validation exact top pairs 3/35, macro-F1 0.162
+Epoch 18/200: loss 1.4548, validation exact top pairs 6/35, macro-F1 0.370
+Epoch 19/200: loss 1.4275, validation exact top pairs 7/35, macro-F1 0.251
+Epoch 20/200: loss 1.4176, validation exact top pairs 3/35, macro-F1 0.127
+Epoch 21/200: loss 1.4020, validation exact top pairs 11/35, macro-F1 0.590
+Epoch 22/200: loss 1.3999, validation exact top pairs 5/35, macro-F1 0.591
+Epoch 23/200: loss 1.3851, validation exact top pairs 6/35, macro-F1 0.506
+Epoch 24/200: loss 1.3468, validation exact top pairs 5/35, macro-F1 0.564
+Epoch 25/200: loss 1.3698, validation exact top pairs 4/35, macro-F1 0.599
+Epoch 26/200: loss 1.3468, validation exact top pairs 6/35, macro-F1 0.532
+Epoch 27/200: loss 1.3539, validation exact top pairs 8/35, macro-F1 0.426
+Epoch 28/200: loss 1.3043, validation exact top pairs 5/35, macro-F1 0.533
+Epoch 29/200: loss 1.3468, validation exact top pairs 6/35, macro-F1 0.122
+Epoch 30/200: loss 1.3057, validation exact top pairs 6/35, macro-F1 0.197
+Epoch 31/200: loss 1.3118, validation exact top pairs 5/35, macro-F1 0.540
+Epoch 32/200: loss 1.3124, validation exact top pairs 6/35, macro-F1 0.490
+Epoch 33/200: loss 1.2545, validation exact top pairs 7/35, macro-F1 0.404
+Epoch 34/200: loss 1.2512, validation exact top pairs 5/35, macro-F1 0.343
+Epoch 35/200: loss 1.2414, validation exact top pairs 6/35, macro-F1 0.563
+Epoch 36/200: loss 1.2787, validation exact top pairs 6/35, macro-F1 0.342
+Epoch 37/200: loss 1.2624, validation exact top pairs 6/35, macro-F1 0.580
+Epoch 38/200: loss 1.2454, validation exact top pairs 6/35, macro-F1 0.463
+Epoch 39/200: loss 1.1946, validation exact top pairs 4/35, macro-F1 0.474
+Epoch 40/200: loss 1.2068, validation exact top pairs 5/35, macro-F1 0.423
+Epoch 41/200: loss 1.1777, validation exact top pairs 4/35, macro-F1 0.505
+Epoch 42/200: loss 1.1714, validation exact top pairs 5/35, macro-F1 0.607
+Epoch 43/200: loss 1.1957, validation exact top pairs 6/35, macro-F1 0.622
+Epoch 44/200: loss 1.1814, validation exact top pairs 7/35, macro-F1 0.618
+Epoch 45/200: loss 1.1633, validation exact top pairs 8/35, macro-F1 0.597
+Epoch 46/200: loss 1.1550, validation exact top pairs 7/35, macro-F1 0.557
+Epoch 47/200: loss 1.1638, validation exact top pairs 7/35, macro-F1 0.641
+Epoch 48/200: loss 1.1021, validation exact top pairs 9/35, macro-F1 0.432
+Epoch 49/200: loss 1.1366, validation exact top pairs 6/35, macro-F1 0.528
+Epoch 50/200: loss 1.0993, validation exact top pairs 7/35, macro-F1 0.379
+Epoch 51/200: loss 1.1192, validation exact top pairs 7/35, macro-F1 0.558
+Epoch 52/200: loss 1.0976, validation exact top pairs 6/35, macro-F1 0.395
+Epoch 53/200: loss 1.1403, validation exact top pairs 8/35, macro-F1 0.539
+Epoch 54/200: loss 1.1045, validation exact top pairs 12/35, macro-F1 0.688
+Epoch 55/200: loss 1.0774, validation exact top pairs 11/35, macro-F1 0.439
+Epoch 56/200: loss 1.0770, validation exact top pairs 7/35, macro-F1 0.651
+Epoch 57/200: loss 1.0388, validation exact top pairs 6/35, macro-F1 0.611
+Epoch 58/200: loss 1.0236, validation exact top pairs 11/35, macro-F1 0.415
+Epoch 59/200: loss 1.0117, validation exact top pairs 8/35, macro-F1 0.478
+Epoch 60/200: loss 1.0458, validation exact top pairs 9/35, macro-F1 0.600
+Epoch 61/200: loss 1.0173, validation exact top pairs 9/35, macro-F1 0.636
+Epoch 62/200: loss 1.0201, validation exact top pairs 7/35, macro-F1 0.470
+Epoch 63/200: loss 1.0342, validation exact top pairs 7/35, macro-F1 0.681
+Epoch 64/200: loss 0.9851, validation exact top pairs 7/35, macro-F1 0.648
+Epoch 65/200: loss 0.9676, validation exact top pairs 7/35, macro-F1 0.581
+Epoch 66/200: loss 1.0007, validation exact top pairs 5/35, macro-F1 0.618
+Epoch 67/200: loss 0.9689, validation exact top pairs 4/35, macro-F1 0.354
+Epoch 68/200: loss 1.0070, validation exact top pairs 7/35, macro-F1 0.496
+Epoch 69/200: loss 0.9466, validation exact top pairs 12/35, macro-F1 0.688
+Epoch 70/200: loss 0.9552, validation exact top pairs 9/35, macro-F1 0.550
+Epoch 71/200: loss 0.9137, validation exact top pairs 8/35, macro-F1 0.520
+Epoch 72/200: loss 0.9117, validation exact top pairs 10/35, macro-F1 0.605
+Epoch 73/200: loss 0.9117, validation exact top pairs 8/35, macro-F1 0.618
+Epoch 74/200: loss 0.8833, validation exact top pairs 6/35, macro-F1 0.688
+Epoch 75/200: loss 0.8699, validation exact top pairs 9/35, macro-F1 0.381
+Epoch 76/200: loss 0.9049, validation exact top pairs 9/35, macro-F1 0.617
+Epoch 77/200: loss 0.8778, validation exact top pairs 6/35, macro-F1 0.722
+Epoch 78/200: loss 0.8970, validation exact top pairs 9/35, macro-F1 0.641
+Epoch 79/200: loss 0.8658, validation exact top pairs 5/35, macro-F1 0.485
+Epoch 80/200: loss 0.8752, validation exact top pairs 8/35, macro-F1 0.686
+Epoch 81/200: loss 0.8872, validation exact top pairs 7/35, macro-F1 0.509
+Epoch 82/200: loss 0.8687, validation exact top pairs 8/35, macro-F1 0.627
+Epoch 83/200: loss 0.8543, validation exact top pairs 8/35, macro-F1 0.595
+Epoch 84/200: loss 0.8521, validation exact top pairs 9/35, macro-F1 0.669
+Epoch 85/200: loss 0.8306, validation exact top pairs 7/35, macro-F1 0.560
+Epoch 86/200: loss 0.8229, validation exact top pairs 9/35, macro-F1 0.715
+Epoch 87/200: loss 0.8534, validation exact top pairs 9/35, macro-F1 0.676
+Epoch 88/200: loss 0.7914, validation exact top pairs 13/35, macro-F1 0.605
+Epoch 89/200: loss 0.7892, validation exact top pairs 11/35, macro-F1 0.617
+Epoch 90/200: loss 0.8126, validation exact top pairs 7/35, macro-F1 0.524
+Epoch 91/200: loss 0.8020, validation exact top pairs 10/35, macro-F1 0.702
+Epoch 92/200: loss 0.7896, validation exact top pairs 2/35, macro-F1 0.640
+Epoch 93/200: loss 0.7586, validation exact top pairs 7/35, macro-F1 0.518
+Epoch 94/200: loss 0.7690, validation exact top pairs 8/35, macro-F1 0.651
+Epoch 95/200: loss 0.7697, validation exact top pairs 14/35, macro-F1 0.678
+Epoch 96/200: loss 0.7220, validation exact top pairs 11/35, macro-F1 0.709
+Epoch 97/200: loss 0.8194, validation exact top pairs 7/35, macro-F1 0.639
+Epoch 98/200: loss 0.7679, validation exact top pairs 10/35, macro-F1 0.471
+Epoch 99/200: loss 0.7244, validation exact top pairs 9/35, macro-F1 0.714
+Epoch 100/200: loss 0.7278, validation exact top pairs 10/35, macro-F1 0.667
+Epoch 101/200: loss 0.7459, validation exact top pairs 9/35, macro-F1 0.560
+Epoch 102/200: loss 0.7072, validation exact top pairs 9/35, macro-F1 0.587
+Epoch 103/200: loss 0.7287, validation exact top pairs 9/35, macro-F1 0.596
+Epoch 104/200: loss 0.6941, validation exact top pairs 8/35, macro-F1 0.624
+Epoch 105/200: loss 0.7145, validation exact top pairs 5/35, macro-F1 0.643
+Epoch 106/200: loss 0.6986, validation exact top pairs 13/35, macro-F1 0.642
+Epoch 107/200: loss 0.6653, validation exact top pairs 8/35, macro-F1 0.498
+Epoch 108/200: loss 0.6818, validation exact top pairs 8/35, macro-F1 0.618
+Epoch 109/200: loss 0.6529, validation exact top pairs 7/35, macro-F1 0.702
+Epoch 110/200: loss 0.6685, validation exact top pairs 4/35, macro-F1 0.482
+Epoch 111/200: loss 0.6736, validation exact top pairs 16/35, macro-F1 0.693
+Epoch 112/200: loss 0.6793, validation exact top pairs 16/35, macro-F1 0.707
+Epoch 113/200: loss 0.6496, validation exact top pairs 9/35, macro-F1 0.717
+Epoch 114/200: loss 0.6665, validation exact top pairs 8/35, macro-F1 0.714
+Epoch 115/200: loss 0.6388, validation exact top pairs 7/35, macro-F1 0.721
+Epoch 116/200: loss 0.6621, validation exact top pairs 12/35, macro-F1 0.628
+Epoch 117/200: loss 0.6373, validation exact top pairs 10/35, macro-F1 0.577
+Epoch 118/200: loss 0.6368, validation exact top pairs 13/35, macro-F1 0.725
+Epoch 119/200: loss 0.6331, validation exact top pairs 15/35, macro-F1 0.570
+Epoch 120/200: loss 0.5951, validation exact top pairs 10/35, macro-F1 0.710
+Epoch 121/200: loss 0.6170, validation exact top pairs 15/35, macro-F1 0.745
+Epoch 122/200: loss 0.5857, validation exact top pairs 7/35, macro-F1 0.612
+Epoch 123/200: loss 0.6016, validation exact top pairs 15/35, macro-F1 0.728
+Epoch 124/200: loss 0.6185, validation exact top pairs 16/35, macro-F1 0.746
+Epoch 125/200: loss 0.6286, validation exact top pairs 16/35, macro-F1 0.729
+Epoch 126/200: loss 0.5991, validation exact top pairs 13/35, macro-F1 0.741
+Epoch 127/200: loss 0.6109, validation exact top pairs 12/35, macro-F1 0.702
+Epoch 128/200: loss 0.5705, validation exact top pairs 11/35, macro-F1 0.645
+Epoch 129/200: loss 0.5925, validation exact top pairs 13/35, macro-F1 0.661
+Epoch 130/200: loss 0.5666, validation exact top pairs 16/35, macro-F1 0.688
+Epoch 131/200: loss 0.6106, validation exact top pairs 15/35, macro-F1 0.616
+Epoch 132/200: loss 0.5757, validation exact top pairs 14/35, macro-F1 0.722
+Epoch 133/200: loss 0.5452, validation exact top pairs 12/35, macro-F1 0.712
+Epoch 134/200: loss 0.5410, validation exact top pairs 10/35, macro-F1 0.665
+Epoch 135/200: loss 0.5537, validation exact top pairs 13/35, macro-F1 0.645
+Epoch 136/200: loss 0.5579, validation exact top pairs 13/35, macro-F1 0.696
+Epoch 137/200: loss 0.5255, validation exact top pairs 11/35, macro-F1 0.728
+Epoch 138/200: loss 0.5288, validation exact top pairs 12/35, macro-F1 0.751
+Epoch 139/200: loss 0.5259, validation exact top pairs 12/35, macro-F1 0.705
+Epoch 140/200: loss 0.5123, validation exact top pairs 14/35, macro-F1 0.701
+Epoch 141/200: loss 0.5335, validation exact top pairs 10/35, macro-F1 0.713
+Epoch 142/200: loss 0.5470, validation exact top pairs 16/35, macro-F1 0.723
+Epoch 143/200: loss 0.4963, validation exact top pairs 11/35, macro-F1 0.732
+Epoch 144/200: loss 0.5159, validation exact top pairs 14/35, macro-F1 0.695
+Epoch 145/200: loss 0.5218, validation exact top pairs 12/35, macro-F1 0.720
+Epoch 146/200: loss 0.5527, validation exact top pairs 13/35, macro-F1 0.623
+Epoch 147/200: loss 0.5175, validation exact top pairs 12/35, macro-F1 0.719
+Epoch 148/200: loss 0.4953, validation exact top pairs 10/35, macro-F1 0.725
+Epoch 149/200: loss 0.5113, validation exact top pairs 14/35, macro-F1 0.726
+Epoch 150/200: loss 0.4886, validation exact top pairs 10/35, macro-F1 0.716
+Epoch 151/200: loss 0.4957, validation exact top pairs 14/35, macro-F1 0.750
+Epoch 152/200: loss 0.4759, validation exact top pairs 11/35, macro-F1 0.732
+Epoch 153/200: loss 0.4725, validation exact top pairs 12/35, macro-F1 0.724
+Epoch 154/200: loss 0.5214, validation exact top pairs 11/35, macro-F1 0.697
+Epoch 155/200: loss 0.5073, validation exact top pairs 11/35, macro-F1 0.692
+Epoch 156/200: loss 0.5012, validation exact top pairs 12/35, macro-F1 0.741
+Epoch 157/200: loss 0.4886, validation exact top pairs 11/35, macro-F1 0.732
+Epoch 158/200: loss 0.4907, validation exact top pairs 13/35, macro-F1 0.738
+Epoch 159/200: loss 0.4718, validation exact top pairs 11/35, macro-F1 0.749
+Epoch 160/200: loss 0.4837, validation exact top pairs 11/35, macro-F1 0.745
+Epoch 161/200: loss 0.4427, validation exact top pairs 11/35, macro-F1 0.739
+Epoch 162/200: loss 0.4425, validation exact top pairs 10/35, macro-F1 0.738
+Epoch 163/200: loss 0.4656, validation exact top pairs 13/35, macro-F1 0.750
+Epoch 164/200: loss 0.4683, validation exact top pairs 11/35, macro-F1 0.724
+Epoch 165/200: loss 0.4511, validation exact top pairs 10/35, macro-F1 0.733
+Epoch 166/200: loss 0.4682, validation exact top pairs 10/35, macro-F1 0.742
+Epoch 167/200: loss 0.4632, validation exact top pairs 11/35, macro-F1 0.722
+Epoch 168/200: loss 0.4458, validation exact top pairs 10/35, macro-F1 0.736
+Epoch 169/200: loss 0.4451, validation exact top pairs 10/35, macro-F1 0.733
+Epoch 170/200: loss 0.4317, validation exact top pairs 11/35, macro-F1 0.740
+Epoch 171/200: loss 0.4590, validation exact top pairs 9/35, macro-F1 0.731
+Epoch 172/200: loss 0.4544, validation exact top pairs 10/35, macro-F1 0.738
+Epoch 173/200: loss 0.4446, validation exact top pairs 10/35, macro-F1 0.751
+Epoch 174/200: loss 0.4495, validation exact top pairs 11/35, macro-F1 0.740
+Epoch 175/200: loss 0.4441, validation exact top pairs 10/35, macro-F1 0.732
+Epoch 176/200: loss 0.4279, validation exact top pairs 10/35, macro-F1 0.729
+Epoch 177/200: loss 0.4526, validation exact top pairs 11/35, macro-F1 0.745
+Epoch 178/200: loss 0.4520, validation exact top pairs 10/35, macro-F1 0.735
+Epoch 179/200: loss 0.4560, validation exact top pairs 10/35, macro-F1 0.743
+Epoch 180/200: loss 0.4204, validation exact top pairs 10/35, macro-F1 0.748
+Epoch 181/200: loss 0.4402, validation exact top pairs 10/35, macro-F1 0.754
+Epoch 182/200: loss 0.4317, validation exact top pairs 10/35, macro-F1 0.743
+Epoch 183/200: loss 0.4483, validation exact top pairs 11/35, macro-F1 0.753
+Epoch 184/200: loss 0.4496, validation exact top pairs 10/35, macro-F1 0.751
+Epoch 185/200: loss 0.4358, validation exact top pairs 11/35, macro-F1 0.747
+Epoch 186/200: loss 0.4201, validation exact top pairs 11/35, macro-F1 0.755
+Epoch 187/200: loss 0.4536, validation exact top pairs 12/35, macro-F1 0.756
+Epoch 188/200: loss 0.4301, validation exact top pairs 11/35, macro-F1 0.754
+Epoch 189/200: loss 0.4028, validation exact top pairs 11/35, macro-F1 0.750
+Epoch 190/200: loss 0.4178, validation exact top pairs 11/35, macro-F1 0.743
+Epoch 191/200: loss 0.4467, validation exact top pairs 11/35, macro-F1 0.747
+Epoch 192/200: loss 0.4244, validation exact top pairs 11/35, macro-F1 0.749
+Epoch 193/200: loss 0.4382, validation exact top pairs 11/35, macro-F1 0.749
+Epoch 194/200: loss 0.4378, validation exact top pairs 11/35, macro-F1 0.755
+Epoch 195/200: loss 0.4313, validation exact top pairs 11/35, macro-F1 0.750
+Epoch 196/200: loss 0.4349, validation exact top pairs 11/35, macro-F1 0.751
+Epoch 197/200: loss 0.4292, validation exact top pairs 11/35, macro-F1 0.751
+Epoch 198/200: loss 0.4024, validation exact top pairs 10/35, macro-F1 0.749
+Epoch 199/200: loss 0.4449, validation exact top pairs 10/35, macro-F1 0.746
+Epoch 200/200: loss 0.4475, validation exact top pairs 11/35, macro-F1 0.748
+
+== CNN on validation ==
+Per-pit accuracy: 1070/1400   macro-F1 0.746
+Confusion matrix (rows: true count, columns: predicted count)
+true    <6    6    7    8   >8
+   6     0  246  103    1    0
+   7     0   77  636   57    0
+   8     0    3   89  188    0
+  true 6: 246/350 correct
+  true 7: 636/770 correct
+  true 8: 188/280 correct
+By lighting:
+  daylight     427/560
+  dim          211/280
+  lamp         432/560
+By overlap:
+  natural      728/910
+  stacked      85/140
+  touching     257/350
+Board rule: per-pit counts
+Successful correction rate: 2/35
+False-alarm rate: 12/15
+Unsupported-pattern rate: 43/50
+Board rule: probability comparison (log margin 0.693)
+Successful correction rate: 6/35
+False-alarm rate: 11/15
+Unsupported-pattern rate: 36/50
+V6 validation decisions with each setup held out of threshold fitting
+Top-ranked exact pairs: 16/35 photos; 7/7 setups with a hit
+Correct boards (15): {'recount': 6, 'accepted': 9}
+Moved boards (35): {'missed move': 4, 'wrong instruction': 3, 'recount': 24, 'exact move': 4}
+V6 validation using all-validation thresholds: accept below 1, move above 3, log margin 0.693147
+Top-ranked exact pairs: 16/35 photos; 7/7 setups with a hit
+Correct boards (15): {'recount': 6, 'accepted': 9}
+Moved boards (35): {'missed move': 4, 'wrong instruction': 3, 'recount': 23, 'exact move': 5}
+
+== CNN on test ==
+Per-pit accuracy: 1110/1470   macro-F1 0.739
+Confusion matrix (rows: true count, columns: predicted count)
+true    <6    6    7    8   >8
+   6     0  215   88    2    0
+   7     0   72  649   69    0
+   8     0    6  123  246    0
+  true 6: 215/305 correct
+  true 7: 649/790 correct
+  true 8: 246/375 correct
+By lighting:
+  daylight     450/560
+  dim          247/350
+  lamp         413/560
+By overlap:
+  natural      714/910
+  stacked      137/210
+  touching     259/350
+Board rule: per-pit counts
+Successful correction rate: 2/35
+False-alarm rate: 15/15
+Unsupported-pattern rate: 43/50
+Board rule: probability comparison (log margin 0.693)
+Successful correction rate: 4/35
+False-alarm rate: 15/15
+Unsupported-pattern rate: 40/50
+V6 test using all-validation thresholds: accept below 1, move above 3, log margin 0.693147
+Top-ranked exact pairs: 8/35 photos; 4/7 setups with a hit
+Correct boards (15): {'recount': 11, 'accepted': 4}
+Moved boards (35): {'recount': 27, 'missed move': 5, 'exact move': 2, 'wrong instruction': 1}
+Wrote dataset/full-s01-s05-resplit/predictions-test-full-l.csv
