@@ -30,3 +30,31 @@ Successful correction rate: 3/35
 False-alarm rate: 12/15
 Unsupported-pattern rate: 35/50
 Wrote per-pit predictions to dataset/full-s01-s05-resplit/predictions-validation-v8-m-s2-tta.csv.
+
+== v8-m-s2-tta on test ==
+Per-pit accuracy: 1195/1470   macro-F1 0.806
+Confusion matrix (rows: true count, columns: predicted count)
+true    <6    6    7    8   >8
+   6     0  259   45    1    0
+   7     0   83  655   52    0
+   8     0    5   89  281    0
+  true 6: 259/305 correct
+  true 7: 655/790 correct
+  true 8: 281/375 correct
+By lighting:
+  daylight     485/560
+  dim          261/350
+  lamp         449/560
+By overlap:
+  natural      761/910
+  stacked      145/210
+  touching     289/350
+Board rule: per-pit counts
+Successful correction rate: 3/35
+False-alarm rate: 15/15
+Unsupported-pattern rate: 37/50
+Board rule: probability comparison (log margin 0.693)
+Successful correction rate: 2/35
+False-alarm rate: 15/15
+Unsupported-pattern rate: 38/50
+Wrote per-pit predictions to dataset/full-s01-s05-resplit/predictions-test-v8-m-s2-tta.csv.

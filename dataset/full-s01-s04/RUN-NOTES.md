@@ -24,6 +24,7 @@ The first model runs on the real split. Each run changes one thing from the run 
 | `train_checker_v6.py` | Uses the v5 model and weights, trained with its own loop. Adds an auxiliary **ranking loss** (`--rank-weight`, default 0.25): each step also feeds one moved training board (14 pits) and trains the model to pick out which of the 14 pits holds the 8 and which holds the 6 (a softmax over the pits of log p(8) − log p(7), and of log p(6) − log p(7)). The saved checkpoint is the epoch with the most validation moved photos whose top-ranked pair is the true move, with macro-F1 as the tie-break. A third board rule (accept / move / recount) uses thresholds fitted on the validation setups and frozen before test. The checkpoint has no optimizer state, so it is about a third the size of a v5 one. | l |
 | `train_checker_v7.py` | Runs the v5 model and training with `quadrant_pooling=True` (4 blocks, 8-weight 1.25, cosine schedule, no baseline, no board metrics). **Quadrant pooling** replaces global average pooling with a 2×2 average over the 16×16 final maps, so the dense layer sees 4 × 128 features (one set per quarter of the pit) instead of 128. | m |
 | `train_checker_v8.py` | No training. Scores saved checkpoints on validation (add `--test` only for a frozen setup). `--tta` averages the 8 rotations and flips of each crop; several `--model` paths are averaged; `--offsets` fits log-probability offsets for 6 and 8 on validation and freezes them. | v8 evaluations |
+| `train_checker_v9.py` | Run M's backbone (same blocks; the same seed gives the same starting conv weights) with a **density counting head** instead of pooling and a dense layer: a 1×1 conv with softplus gives a 16×16 density map (≥ 0), its sum is the count c, and class k scores −s(c − k)² with s learned, then softmax. The density bias starts each pit at about 7. Training, class weights and checkpoint choice are v5's (`main(build=...)`). | n |
 
 ## Runs (2026-12-12, seed 0, CPU; run c about 10 s per epoch, run d about 50 s)
 
@@ -271,3 +272,30 @@ Reading:
 - **Plateau.** Every setup with TTA lands at test macro-F1 0.815–0.819, so model averaging is used up as a lever. What stays wrong is the same in all of them: 8s called 7 (8 recall 0.76–0.80, just under the 0.80 mark) and dim (F1 0.75–0.77).
 - **Status against the proposed pass marks:** macro-F1 ≥ 0.80 is passed; per-class recall ≥ 0.80 fails only for 8; by lighting, dim and lamp are below 0.80. This is closest to "partly feasible: fails only in dim". Boards are far from usable: the app needs about 98% per pit, and the model is at about 82%.
 - Final pit model for now: **run m (seed 0) with TTA**. It scores the same as the three-seed ensemble at a third of the cost; report the ensemble (0.819) as the frozen, validation-picked result.
+
+**Run n (2026-12-16).** Run m's setup (8-weight 1.25, 4 blocks, cosine schedule, 200 epochs, GPU, pooled split) with one change: the **density counting head** (`train_checker_v9.py`). Seeds 0, 1 and 2 (`full-n.keras`, `full-n-s1.keras`, `full-n-s2.keras`; logs `train-log-n*.txt`). About 9–10 s per epoch. The success line was set before training: mean validation macro-F1 with TTA of 0.83 or higher (run m's seeds: 0.817, 0.800, 0.812, mean 0.810), with 8 recall up. Run n passed it on validation, so all three n seeds and run m's seeds 1 and 2 were then scored on test with TTA, to compare the two models at the same seed noise (`eval-log-v8-{n,m}-*-tta.txt`, `predictions-{validation,test}-v8-*-tta.csv`).
+
+| Run, seed | Best val (ep) | Val ep 151–200 | Val with TTA | Val 6 / 7 / 8 correct (TTA) | Test (no TTA) | Test with TTA |
+|---|---|---|---|---|---|---|
+| n, 0 | 0.826 (134) | mean 0.786, 0.75–0.81 | 0.848 | 333 / 613 / 241 | 0.800 | 0.837 |
+| n, 1 | 0.801 (185) | mean 0.777, 0.73–0.80 | 0.838 | 308 / 615 / 255 | 0.817 | 0.853 |
+| n, 2 | 0.829 (139) | mean 0.792, 0.73–0.83 | 0.837 | 313 / 600 / 261 | 0.811 | 0.858 |
+| m, 0–2 | 0.762–0.785 | mean 0.749–0.768 | 0.800–0.817 | 295–308 / 632–658 / 187–217 | 0.762–0.777 | 0.801–0.817 |
+
+Test with TTA (1,470 pits), each seed:
+
+| Run, seed | Per-pit | Macro-F1 | Daylight / lamp / dim F1 | Without s05 | 6 / 7 / 8 recall | Natural / touching / stacked acc. | 8 called 7 | All 14 right (of 105) |
+|---|---|---|---|---|---|---|---|---|
+| m, 0 | 1209 | 0.817 | 0.851 / 0.790 / 0.765 | 0.782 | 0.85 / 0.82 / 0.80 | 0.84 / 0.84 / 0.72 | 73 | 6 |
+| m, 1 | 1192 | 0.801 | 0.835 / 0.783 / 0.730 | 0.770 | 0.82 / 0.85 / 0.72 | 0.83 / 0.83 / 0.69 | 103 | 5 |
+| m, 2 | 1195 | 0.806 | 0.857 / 0.767 / 0.734 | 0.768 | 0.85 / 0.83 / 0.75 | 0.84 / 0.83 / 0.69 | 89 | 8 |
+| n, 0 | 1233 | 0.837 | 0.858 / 0.829 / 0.775 | 0.817 | 0.97 / 0.80 / 0.82 | 0.81 / 0.94 / 0.79 | 61 | 15 |
+| n, 1 | 1255 | 0.853 | 0.872 / 0.831 / 0.822 | 0.830 | 0.92 / 0.81 / 0.89 | 0.84 / 0.92 / 0.83 | 37 | 15 |
+| n, 2 | 1264 | **0.858** | 0.879 / 0.839 / 0.824 | 0.834 | 0.91 / 0.82 / 0.90 | 0.84 / 0.91 / 0.84 | 36 | 18 |
+
+- Mean over seeds, test with TTA: n 0.849, m 0.808, a gap of **+0.041**. Resampling the 21 test setups (2,000 draws, all six models scored on each draw) gives 95% CI +0.015 to +0.072; the gap is 0 or less in 0.15% of draws.
+- Main errors for n are now 7s: 7 called 6 (59–116) and 7 called 8 (45–86). 6 called 7 almost disappears (9–26; m 43–54). Seed 0 leans towards 6 (6 recall 0.97, 116 sevens called 6); seeds 1 and 2 are more balanced.
+- Boards (old rules): per-pit counts 0–2/35 fixed, 13–15/15 false alarms; probability comparison 1–4/35, 14–15/15. Median 2 wrong pits per photo, as for m.
+- Again the seed with the best validation (seed 0) has the lowest test score, so report the three-seed mean, not the best seed.
+
+Reading: the counting head is the first architecture change since batch norm that clearly beats seed noise. With TTA, test macro-F1 rises from 0.808 to 0.849 (mean of three seeds), and validation agrees (0.810 → 0.841). The gain is where counting should help: 8s called 7 fall from 73–103 to 36–61 (8 recall 0.72–0.80 → 0.82–0.90), stacked pits 0.69–0.72 → 0.79–0.84, touching 0.83–0.84 → 0.91–0.94, and dim 0.73–0.77 → 0.78–0.82. Natural pits stay the same (0.81–0.84). Summing a density map makes each extra shell add to the total, while averaging features (runs c–m) does not. Against the proposed pass marks, seeds 1 and 2 pass everything per pit: macro-F1 ≥ 0.80, every class ≥ 0.80 recall, and every lighting ≥ 0.80 F1. Seed 0 misses only on 7 recall (0.796) and dim (0.775). The weak class is now 7, which is the one boards depend on (12 of 14 pits): boards are still not usable, though photos with all 14 pits right rose from 5–8 to 15–18 of 105. Run n is the new base model. Next: look at the density maps (does it put about 1 per shell?), and aim at 7s called 6 or 8.
