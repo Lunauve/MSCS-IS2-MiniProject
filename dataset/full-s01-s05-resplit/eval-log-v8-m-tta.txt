@@ -1,0 +1,60 @@
+Models: dataset/full-s01-s05-resplit/full-m.keras
+Test-time augmentation: 8 rotations and flips
+
+Log-probability offsets (6, 7, 8), fitted on validation: +0.0, 0, +0.0
+
+== v8-m-tta on validation ==
+Per-pit accuracy: 1157/1400   macro-F1 0.817
+Confusion matrix (rows: true count, columns: predicted count)
+true    <6    6    7    8   >8
+   6     0  308   42    0    0
+   7     0   63  632   75    0
+   8     0    0   63  217    0
+  true 6: 308/350 correct
+  true 7: 632/770 correct
+  true 8: 217/280 correct
+By lighting:
+  daylight     470/560
+  dim          230/280
+  lamp         457/560
+By overlap:
+  natural      775/910
+  stacked      96/140
+  touching     286/350
+Board rule: per-pit counts
+Successful correction rate: 2/35
+False-alarm rate: 13/15
+Unsupported-pattern rate: 43/50
+Board rule: probability comparison (log margin 0.693)
+Successful correction rate: 2/35
+False-alarm rate: 13/15
+Unsupported-pattern rate: 41/50
+Wrote per-pit predictions to dataset/full-s01-s05-resplit/predictions-validation-v8-m-tta.csv.
+
+== v8-m-tta on test ==
+Per-pit accuracy: 1209/1470   macro-F1 0.817
+Confusion matrix (rows: true count, columns: predicted count)
+true    <6    6    7    8   >8
+   6     0  260   43    2    0
+   7     0   68  651   71    0
+   8     0    4   73  298    0
+  true 6: 260/305 correct
+  true 7: 651/790 correct
+  true 8: 298/375 correct
+By lighting:
+  daylight     483/560
+  dim          271/350
+  lamp         455/560
+By overlap:
+  natural      763/910
+  stacked      152/210
+  touching     294/350
+Board rule: per-pit counts
+Successful correction rate: 1/35
+False-alarm rate: 15/15
+Unsupported-pattern rate: 44/50
+Board rule: probability comparison (log margin 0.693)
+Successful correction rate: 5/35
+False-alarm rate: 14/15
+Unsupported-pattern rate: 33/50
+Wrote per-pit predictions to dataset/full-s01-s05-resplit/predictions-test-v8-m-tta.csv.

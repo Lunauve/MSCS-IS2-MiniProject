@@ -22,6 +22,8 @@ The first model runs on the real split. Each run changes one thing from the run 
 | `train_checker_v4.py` | Copy of `train_checker_v3.py` (same schedule). Adds `--fifth-block`: five blocks (16, 32, 64, 128, 128 filters), with 2×2 max pooling between blocks. The receptive field grows from about 68 px to about 140 px. On 256 crops, the last block gives 16×16 maps before global average pooling. `--fifth-block` already includes the fourth block, so `--extra-block` is not needed. | h |
 | `train_checker_v5.py` | Copy of `train_checker_v4.py` (same model and schedule). The frequency-balanced class weight for 8 is multiplied by `--eight-weight` (default 1.25; run j is 1.0). Reports two board rules: per-pit counts, and a probability comparison that ranks all-sevens against every 8-to-6 move by summed log probabilities (`--board-margin`, default ln 2). `--evaluate-model` scores a saved checkpoint on validation. | k |
 | `train_checker_v6.py` | Uses the v5 model and weights, trained with its own loop. Adds an auxiliary **ranking loss** (`--rank-weight`, default 0.25): each step also feeds one moved training board (14 pits) and trains the model to pick out which of the 14 pits holds the 8 and which holds the 6 (a softmax over the pits of log p(8) − log p(7), and of log p(6) − log p(7)). The saved checkpoint is the epoch with the most validation moved photos whose top-ranked pair is the true move, with macro-F1 as the tie-break. A third board rule (accept / move / recount) uses thresholds fitted on the validation setups and frozen before test. The checkpoint has no optimizer state, so it is about a third the size of a v5 one. | l |
+| `train_checker_v7.py` | Runs the v5 model and training with `quadrant_pooling=True` (4 blocks, 8-weight 1.25, cosine schedule, no baseline, no board metrics). **Quadrant pooling** replaces global average pooling with a 2×2 average over the 16×16 final maps, so the dense layer sees 4 × 128 features (one set per quarter of the pit) instead of 128. | m |
+| `train_checker_v8.py` | No training. Scores saved checkpoints on validation (add `--test` only for a frozen setup). `--tta` averages the 8 rotations and flips of each crop; several `--model` paths are averaged; `--offsets` fits log-probability offsets for 6 and 8 on validation and freezes them. | v8 evaluations |
 
 ## Runs (2026-12-12, seed 0, CPU; run c about 10 s per epoch, run d about 50 s)
 
@@ -197,3 +199,53 @@ Test by lighting (accuracy / macro-F1) and without the s05 boards:
 - In run l, validation top pairs peaked at epochs 111–142 (14–16/35) and fell to 10–11/35 by epoch 200, while macro-F1 kept rising. As the cosine rate falls, the pit loss takes over from the ranking loss.
 
 Reading: the 8-weight (run k) helps. Test macro-F1 rises from 0.710 to 0.742, 8s from 197 to 237 correct, and dim from 0.631 to 0.696, at the cost of some 6s (251 → 222). Without s05 the gain holds (0.689 → 0.713), so it is not an s05 effect. The ranking loss (run l) changes nothing per pit: 6 pits fewer than k out of 1,470, on one seed, is within noise. On boards, the v6 rule never tells the player to move a shell on a correct board (0/15, against 14–15/15 false alarms for the old rules), but it sends 38 of 50 test boards to recount and is wrong on as many boards as it gets right (6 right: 4 accepted, 2 exact moves; 6 wrong: 5 missed moves, 1 wrong instruction). Its validation numbers were optimistic: the checkpoint was picked on validation top pairs and the thresholds were fitted on the same 7 moved setups, and test top pairs halve (16/35 → 8/35). The limit is per-pit accuracy: a board is right only if nearly all 14 pits are, and with about 82% recall on 7s, all 12 unchanged 7s come out right about 0.82¹² ≈ 9% of the time. Run k stays the best pit model. The ranking loss is a negative result; the "recount when unsure" rule is worth keeping as a design for the final checker.
+
+**Run m (2026-12-16).** Run k's setup (8-weight 1.25, 4 blocks, cosine schedule, 200 epochs, seed 0, GPU, pooled split), with one change: **quadrant pooling** (`train_checker_v7.py`). Model `full-m.keras`, log `train-log-m.txt` and predictions `predictions-test-full-m.csv` are in `dataset/full-s01-s05-resplit`. About 9 s per epoch.
+
+| Run | Training loss (ep 1 → 200) | Best val macro-F1 | Val ep 151–200 | Test per-pit | Test macro-F1 | 6 / 7 / 8 correct |
+|---|---|---|---|---|---|---|
+| k | 1.20 → 0.31 | 0.767 (ep 170) | mean 0.753, range 0.72–0.77 | 1116/1470 | 0.742 | 222/305, 657/790, 237/375 |
+| m | 1.21 → 0.25 | 0.762 (ep 156) | mean 0.749, range 0.73–0.76 | 1135/1470 | **0.768** | 254/305, 593/790, 288/375 |
+
+| Run | Daylight | Lamp | Dim | Without s05 (per-pit, macro-F1) | Without s05: 6 / 7 / 8 |
+|---|---|---|---|---|---|
+| m | 0.796 / 0.787 | 0.763 / 0.745 | 0.749 / 0.735 | 959/1260, 0.737 | 191/235, 593/790, 175/235 |
+
+- By session (accuracy): s01 0.717, s02 0.786, s03 0.743, s04 0.811, s05 0.838.
+- By overlap (accuracy), k → m: natural 0.797 → 0.765, touching 0.729 → 0.829, stacked 0.648 → 0.710.
+- Main errors: 7 called 6 (108), 7 called 8 (89), 8 called 7 (82). Compared with k, 6s and 8s gain and 7s lose (657 → 593).
+- Boards on test (old rules): per-pit counts 2/35 fixed, 15/15 false alarms; probability comparison 2/35, 14/15.
+- k and m disagree on many pits: m is right and k wrong on 172, k right and m wrong on 153. Resampling the 21 test setups (2,000 draws) gives m − k macro-F1 between −0.008 and +0.054 (95%), so the gain is not proven on one seed.
+
+Reading: quadrant pooling helps where shells touch or stack, the cases where the layout inside the pit matters, and costs some natural 7s. Validation does not confirm the test gain (0.762 vs 0.767), so on one seed m and k are tied. The large disagreement between them means that run-to-run variance is about as large as the effects measured since run j.
+
+**v8 evaluations (2026-12-16).** No new training: `train_checker_v8.py` scores saved checkpoints. All choices were made on validation first; test was scored once, for the two frozen setups. Predictions are in `predictions-{validation,test}-v8-*.csv`, logs in `eval-log-v8-*.txt` (all in `dataset/full-s01-s05-resplit`).
+
+Validation (1,400 pits):
+
+| Setup | Per-pit | Macro-F1 | 6 / 7 / 8 correct |
+|---|---|---|---|
+| m | 1073 | 0.761 | 295 / 563 / 215 |
+| m, TTA | 1157 | 0.817 | 308 / 632 / 217 |
+| k, TTA | 1137 | 0.794 | 268 / 680 / 189 |
+| k + m | 1117 | 0.786 | 300 / 617 / 200 |
+| k + m, TTA | 1171 | **0.824** | 299 / 664 / 208 |
+| j + k + m, TTA | 1166 | 0.818 | 306 / 665 / 195 |
+| k + m, TTA, offsets (+0.1 for 6 and 8) | 1176 | 0.829 | 304 / 661 / 211 |
+
+(Without TTA, m scores 1073 here against 1075 in its training log; GPU non-determinism.) The offsets came out at +0.1 each and gain 5 pits on the same pits they were fitted on, so they were dropped. Frozen: **m with TTA** (best single model) and **k + m with TTA** (best ensemble).
+
+Test (1,470 pits), scored once:
+
+| Setup | Per-pit | Macro-F1 | 6 / 7 / 8 correct | Daylight | Lamp | Dim | Without s05 |
+|---|---|---|---|---|---|---|---|
+| m (run m) | 1135 | 0.768 | 254 / 593 / 288 | 0.796 / 0.787 | 0.763 / 0.745 | 0.749 / 0.735 | 959/1260, 0.737 |
+| m, TTA | 1209 | **0.817** | 260 / 651 / 298 | 0.863 / 0.851 | 0.812 / 0.790 | 0.774 / 0.765 | 1019/1260, 0.782 |
+| k + m, TTA | 1210 | 0.815 | 252 / 678 / 280 | 0.864 / 0.856 | 0.821 / 0.795 | 0.760 / 0.751 | 1024/1260, 0.779 |
+
+- m with TTA, by session: s01 0.779, s02 0.829, s03 0.800, s04 0.836, s05 0.905. By overlap: natural 0.838, touching 0.840, stacked 0.724.
+- The gain is mostly 7s: 7 called 6 falls from 108 to 68, 7 called 8 from 89 to 71.
+- Photos with all 14 pits right: 6/105 (m, TTA), 9/105 (k + m, TTA); run m alone 4/105. Median 2 wrong pits per photo (run m: 3).
+- Boards (old rules): m, TTA: per-pit counts 1/35 fixed, 15/15 false alarms; probability comparison 5/35, 14/15. k + m, TTA: 3/35, 15/15; 6/35, 14/15.
+
+Reading: TTA is the largest single gain since batch norm (run d): +0.049 test macro-F1 for m, with no training, and it holds without s05 (0.737 → 0.782). Against the proposed pass mark (macro-F1 ≥ 0.80 and each class ≥ 80% recall), m with TTA passes on macro-F1 (0.817), and its recall is 0.85 for 6, 0.82 for 7 and 0.795 for 8, so 8 is just under. By lighting, only daylight passes macro-F1 0.80 (lamp 0.790, dim 0.765). The model was trained on rotated and flipped crops, but one view still gives a noisy answer, and averaging 8 views removes much of it. With TTA, averaging k and m adds nothing on test (0.815 vs 0.817), although it helped on validation. Board level is still not usable (14–15/15 false alarms), because about 2 pits per photo are still wrong. Use TTA in every evaluation from now on. Next: seeds 1 and 2 of run m (a noise floor, and an ensemble of three m models).
