@@ -249,3 +249,25 @@ Test (1,470 pits), scored once:
 - Boards (old rules): m, TTA: per-pit counts 1/35 fixed, 15/15 false alarms; probability comparison 5/35, 14/15. k + m, TTA: 3/35, 15/15; 6/35, 14/15.
 
 Reading: TTA is the largest single gain since batch norm (run d): +0.049 test macro-F1 for m, with no training, and it holds without s05 (0.737 → 0.782). Against the proposed pass mark (macro-F1 ≥ 0.80 and each class ≥ 80% recall), m with TTA passes on macro-F1 (0.817), and its recall is 0.85 for 6, 0.82 for 7 and 0.795 for 8, so 8 is just under. By lighting, only daylight passes macro-F1 0.80 (lamp 0.790, dim 0.765). The model was trained on rotated and flipped crops, but one view still gives a noisy answer, and averaging 8 views removes much of it. With TTA, averaging k and m adds nothing on test (0.815 vs 0.817), although it helped on validation. Board level is still not usable (14–15/15 false alarms), because about 2 pits per photo are still wrong. Use TTA in every evaluation from now on. Next: seeds 1 and 2 of run m (a noise floor, and an ensemble of three m models).
+
+**Seeds of run m (2026-12-16).** Run m's command again with `--seed 1` and `--seed 2` (`full-m-s1.keras`, `full-m-s2.keras`, logs `train-log-m-s1.txt`, `train-log-m-s2.txt`, all in `dataset/full-s01-s05-resplit`). Nothing else changed. They show how much a single run moves with the seed alone. The three-seed ensemble with TTA was picked on validation (0.828 against 0.817 for m with TTA), then scored on test once (`eval-log-v8-m3-tta.txt`, `predictions-test-v8-m3-tta.csv`).
+
+| Setup | Best val macro-F1 | Val with TTA | Test macro-F1 | Daylight / lamp / dim F1 | Without s05 | 6 / 7 / 8 recall |
+|---|---|---|---|---|---|---|
+| m, seed 0 | 0.762 (ep 156) | 0.817 | 0.768 | 0.787 / 0.745 / 0.735 | 0.737 | 0.83 / 0.75 / 0.77 |
+| m, seed 1 | 0.780 (ep 161) | 0.800 | 0.777 | 0.839 / 0.722 / 0.732 | 0.746 | 0.81 / 0.81 / 0.72 |
+| m, seed 2 | 0.785 (ep 190) | 0.812 | 0.762 | 0.781 / 0.739 / 0.726 | 0.720 | 0.82 / 0.78 / 0.71 |
+| m seed 0, TTA | — | 0.817 | 0.817 | 0.851 / 0.790 / 0.765 | 0.782 | 0.85 / 0.82 / 0.795 |
+| m seeds 0–2, TTA | — | 0.828 | **0.819** | 0.860 / 0.790 / 0.749 | 0.784 | 0.86 / 0.84 / 0.76 |
+
+- Test per-pit: seeds 0/1/2 1135/1154/1132; seeds 0–2 with TTA 1214/1470. Validation ep 151–200: seed 1 mean 0.767 (0.72–0.78), seed 2 mean 0.768 (0.72–0.79).
+- Seeds 0–2 with TTA, main errors: 8 called 7 (85), 7 called 6 (76), 7 called 8 (47), 6 called 7 (43). Photos with all 14 pits right: 7/105; median 2 wrong pits per photo.
+- Boards (old rules): per-pit counts 2/35 fixed, 15/15 false alarms; probability comparison 5/35, 15/15.
+
+Reading:
+- **Noise floor.** The seed alone moves test macro-F1 between 0.762 and 0.777 (mean 0.769), and best validation between 0.762 and 0.785. A difference of about 0.02 between two single runs is noise. The seed with the best validation score (seed 2) had the worst test score, so picking among seeds on validation does not work at this resolution.
+- **Quadrant pooling (m vs k).** All three m seeds score above run k on test (0.742), by 0.02–0.035, but k has only one seed and m's validation is not clearly higher (0.762–0.785 vs 0.767). It is a small gain at most, mainly on touching and stacked pits.
+- **TTA** helps every seed on validation (+0.02 to +0.06). **Ensembling seeds on top of TTA adds nothing on test** (0.817 → 0.819), the same as k + m with TTA (0.815). TTA already removes most of the variance that an ensemble would average out.
+- **Plateau.** Every setup with TTA lands at test macro-F1 0.815–0.819, so model averaging is used up as a lever. What stays wrong is the same in all of them: 8s called 7 (8 recall 0.76–0.80, just under the 0.80 mark) and dim (F1 0.75–0.77).
+- **Status against the proposed pass marks:** macro-F1 ≥ 0.80 is passed; per-class recall ≥ 0.80 fails only for 8; by lighting, dim and lamp are below 0.80. This is closest to "partly feasible: fails only in dim". Boards are far from usable: the app needs about 98% per pit, and the model is at about 82%.
+- Final pit model for now: **run m (seed 0) with TTA**. It scores the same as the three-seed ensemble at a third of the cost; report the ensemble (0.819) as the frozen, validation-picked result.

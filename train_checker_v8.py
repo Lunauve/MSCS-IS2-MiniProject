@@ -57,7 +57,9 @@ def fit_offsets(probabilities, y):
 def main(args):
     import keras
 
-    models = [keras.models.load_model(path, compile=False) for path in args.model]
+    import train_checker_v9  # noqa: F401 (registers run N's density head for loading)
+
+    models =[keras.models.load_model(path, compile=False) for path in args.model]
     splits = ("validation", "test") if args.test else ("validation",)
     data = load(args.prepared, set(splits))
     print("Models:", ", ".join(str(path) for path in args.model))

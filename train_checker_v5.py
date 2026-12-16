@@ -240,7 +240,7 @@ def evaluate_cnn(model, split, data, margin, board_metrics=True):
 
 def main(prepared, model_path, epochs, seed, augment, extra_block, baseline=True,
          fifth_block=False, eight_weight=1.25, margin=np.log(2), evaluate_model=None,
-         quadrant_pooling=False, board_metrics=True):
+         quadrant_pooling=False, board_metrics=True, build=build_model):
     import keras
 
     class KeepBestMacroF1(keras.callbacks.Callback):
@@ -276,7 +276,7 @@ def main(prepared, model_path, epochs, seed, augment, extra_block, baseline=True
     print("Training pits per class:", dict(zip(COUNTS, frequency.tolist())))
 
     # The input size follows the crops (128 up to run f, 256 from run g).
-    model = build_model(augment, extra_block, train_x.shape[1], fifth_block, quadrant_pooling)
+    model = build(augment, extra_block, train_x.shape[1], fifth_block, quadrant_pooling)
     # Cosine decay: the rate falls smoothly from 0.001 to 0.00001 over all epochs, so the late
     # epochs take small steps and the model settles instead of jumping between good and bad epochs.
     steps = epochs * int(np.ceil(len(train_y) / 32))
