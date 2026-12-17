@@ -1,0 +1,8 @@
+Model dataset/full-s01-s05-resplit-256/full-o.keras, validation split, 1400 pits; learned sharpness s = 1.62
+Per-pit accuracy (nearest count to the TTA sum): 1076/1400
+Count c by true count:   mean   sd     5%    50%    95%   within 0.5 of true
+  true 6 ( 350 pits):  5.97  0.50  5.14  5.99  6.81   0.723
+  true 7 ( 770 pits):  7.01  0.57  6.07  7.06  7.89   0.684
+  true 8 ( 280 pits):  8.11  0.54  7.20  8.12  8.93   0.654
+Wrote per-pit counts to dataset/full-s01-s05-resplit-256/counts-validation-full-o.csv
+Wrote the figure to /mnt/c/Users/Alyx/AppData/Local/Temp/claude/F--MSCS-IS2-MiniProject/a6bd784a-88d5-42c4-8619-e634156bec68/scratchpad/val-o.png

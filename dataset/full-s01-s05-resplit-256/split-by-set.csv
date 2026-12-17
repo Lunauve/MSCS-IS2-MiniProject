@@ -1,0 +1,93 @@
+set,session,stage,lighting,overlap,note,old_split,new_split
+s01-01,s01,1,daylight,touching,Mixed counts; let the shells settle together naturally,train,train
+s01-02,s01,1,daylight,touching,Mixed counts; let the shells settle together naturally,train,validation
+s01-03,s01,1,daylight,stacked,Mixed counts; pile the shells so some are partly hidden,train,train
+s01-04,s01,1,lamp,touching,Mixed counts; let the shells settle together naturally,train,validation
+s01-05,s01,1,lamp,touching,Mixed counts; let the shells settle together naturally,train,train
+s01-06,s01,1,lamp,stacked,Mixed counts; pile the shells so some are partly hidden,train,train
+s01-07,s01,1,dim,touching,Mixed counts; let the shells settle together naturally,train,train
+s01-08,s01,1,dim,touching,Mixed counts; let the shells settle together naturally,validation,test
+s01-09,s01,1,dim,stacked,Mixed counts; pile the shells so some are partly hidden,train,test
+s01-11,s01,2,daylight,natural,All pits 7,train,validation
+s01-12,s01,2,daylight,natural,"Start from all 7, move 1 shell from T4 to B6",train,test
+s01-13,s01,2,daylight,natural,"Start from all 7, move 1 shell from B5 to B6",train,train
+s01-14,s01,2,daylight,natural,"Start from all 7, move 1 shell from B5 to T1",train,validation
+s01-15,s01,2,daylight,natural,"Start from all 7, move 1 shell from T2 to T1",train,train
+s01-16,s01,2,lamp,natural,All pits 7,train,test
+s01-17,s01,2,lamp,natural,"Start from all 7, move 1 shell from B2 to T3",train,test
+s01-18,s01,2,lamp,natural,"Start from all 7, move 1 shell from T7 to B6",train,train
+s01-19,s01,2,lamp,natural,"Start from all 7, move 1 shell from T6 to T2",train,train
+s01-20,s01,2,lamp,natural,"Start from all 7, move 1 shell from B1 to B2",train,train
+s01-21,s01,2,dim,natural,All pits 7,test,test
+s01-22,s01,2,dim,natural,"Start from all 7, move 1 shell from T2 to B6",train,train
+s01-23,s01,2,dim,natural,"Start from all 7, move 1 shell from T4 to T7",validation,train
+s01-24,s01,2,dim,natural,"Start from all 7, move 1 shell from B1 to T1",train,train
+s01-25,s01,2,dim,natural,"Start from all 7, move 1 shell from B1 to B7",test,validation
+s02-01,s02,1,daylight,touching,Mixed counts; let the shells settle together naturally,train,validation
+s02-02,s02,1,daylight,touching,Mixed counts; let the shells settle together naturally,train,train
+s02-03,s02,1,daylight,stacked,Mixed counts; pile the shells so some are partly hidden,train,validation
+s02-04,s02,1,lamp,touching,Mixed counts; let the shells settle together naturally,train,test
+s02-05,s02,1,lamp,touching,Mixed counts; let the shells settle together naturally,train,train
+s02-06,s02,1,lamp,stacked,Mixed counts; pile the shells so some are partly hidden,train,train
+s02-07,s02,1,dim,touching,Mixed counts; let the shells settle together naturally,test,validation
+s02-08,s02,1,dim,touching,Mixed counts; let the shells settle together naturally,train,train
+s02-09,s02,1,dim,stacked,Mixed counts; pile the shells so some are partly hidden,test,train
+s02-11,s02,2,daylight,natural,All pits 7,train,train
+s02-12,s02,2,daylight,natural,"Start from all 7, move 1 shell from T2 to B2",train,train
+s02-13,s02,2,daylight,natural,"Start from all 7, move 1 shell from B4 to T7",train,test
+s02-14,s02,2,daylight,natural,"Start from all 7, move 1 shell from B2 to B1",train,train
+s02-15,s02,2,daylight,natural,"Start from all 7, move 1 shell from B1 to T7",train,train
+s02-16,s02,2,lamp,natural,All pits 7,train,train
+s02-17,s02,2,lamp,natural,"Start from all 7, move 1 shell from T7 to T1",train,train
+s02-18,s02,2,lamp,natural,"Start from all 7, move 1 shell from T1 to B7",train,validation
+s02-19,s02,2,lamp,natural,"Start from all 7, move 1 shell from B1 to B5",train,test
+s02-20,s02,2,lamp,natural,"Start from all 7, move 1 shell from T3 to B3",train,test
+s02-21,s02,2,dim,natural,All pits 7,train,test
+s02-22,s02,2,dim,natural,"Start from all 7, move 1 shell from B2 to T4",validation,validation
+s02-23,s02,2,dim,natural,"Start from all 7, move 1 shell from T3 to T7",train,train
+s02-24,s02,2,dim,natural,"Start from all 7, move 1 shell from T6 to T7",validation,train
+s02-25,s02,2,dim,natural,"Start from all 7, move 1 shell from B4 to B6",train,train
+s03-01,s03,1,daylight,touching,Mixed counts; let the shells settle together naturally,validation,train
+s03-02,s03,1,daylight,touching,Mixed counts; let the shells settle together naturally,validation,test
+s03-03,s03,1,daylight,stacked,Mixed counts; pile the shells so some are partly hidden,validation,train
+s03-04,s03,1,lamp,touching,Mixed counts; let the shells settle together naturally,validation,train
+s03-05,s03,1,lamp,touching,Mixed counts; let the shells settle together naturally,validation,validation
+s03-06,s03,1,lamp,stacked,Mixed counts; pile the shells so some are partly hidden,validation,test
+s03-11,s03,2,daylight,natural,All pits 7,validation,validation
+s03-12,s03,2,daylight,natural,"Start from all 7, move 1 shell from B4 to T6",validation,train
+s03-13,s03,2,daylight,natural,"Start from all 7, move 1 shell from T3 to B6",validation,test
+s03-14,s03,2,daylight,natural,"Start from all 7, move 1 shell from B6 to B2",validation,train
+s03-15,s03,2,daylight,natural,"Start from all 7, move 1 shell from T2 to B4",validation,validation
+s03-16,s03,2,lamp,natural,All pits 7,validation,validation
+s03-17,s03,2,lamp,natural,"Start from all 7, move 1 shell from T2 to B6",validation,train
+s03-18,s03,2,lamp,natural,"Start from all 7, move 1 shell from B1 to B2",validation,train
+s03-19,s03,2,lamp,natural,"Start from all 7, move 1 shell from B4 to B6",validation,train
+s03-20,s03,2,lamp,natural,"Start from all 7, move 1 shell from T6 to T1",validation,train
+s04-01,s04,1,daylight,touching,Mixed counts; let the shells settle together naturally,test,train
+s04-02,s04,1,daylight,touching,Mixed counts; let the shells settle together naturally,test,test
+s04-03,s04,1,daylight,stacked,Mixed counts; pile the shells so some are partly hidden,test,test
+s04-04,s04,1,lamp,touching,Mixed counts; let the shells settle together naturally,test,test
+s04-05,s04,1,lamp,touching,Mixed counts; let the shells settle together naturally,test,train
+s04-06,s04,1,lamp,stacked,Mixed counts; pile the shells so some are partly hidden,test,validation
+s04-11,s04,2,daylight,natural,All pits 7,test,train
+s04-12,s04,2,daylight,natural,"Start from all 7, move 1 shell from B2 to T1",test,train
+s04-13,s04,2,daylight,natural,"Start from all 7, move 1 shell from B7 to B1",test,test
+s04-14,s04,2,daylight,natural,"Start from all 7, move 1 shell from T6 to T5",test,train
+s04-15,s04,2,daylight,natural,"Start from all 7, move 1 shell from T3 to B4",test,train
+s04-16,s04,2,lamp,natural,All pits 7,test,train
+s04-17,s04,2,lamp,natural,"Start from all 7, move 1 shell from T7 to T5",test,validation
+s04-18,s04,2,lamp,natural,"Start from all 7, move 1 shell from T4 to B1",test,train
+s04-19,s04,2,lamp,natural,"Start from all 7, move 1 shell from T3 to B1",test,validation
+s04-20,s04,2,lamp,natural,"Start from all 7, move 1 shell from T2 to T5",test,train
+s05-26,s05,3,daylight,natural,All pits 6,train,validation
+s05-27,s05,3,daylight,natural,All pits 8,train,test
+s05-28,s05,3,daylight,natural,All pits 6,train,train
+s05-29,s05,3,daylight,natural,All pits 8,train,train
+s05-30,s05,3,lamp,natural,All pits 6,train,test
+s05-31,s05,3,lamp,natural,All pits 8,train,validation
+s05-32,s05,3,lamp,natural,All pits 6,train,train
+s05-33,s05,3,lamp,natural,All pits 8,train,train
+s05-34,s05,3,dim,natural,All pits 6,train,validation
+s05-35,s05,3,dim,natural,All pits 8,train,train
+s05-36,s05,3,dim,natural,All pits 6,train,train
+s05-37,s05,3,dim,natural,All pits 8,train,test

@@ -1,0 +1,32 @@
+Models: dataset/full-s01-s05-resplit-256/full-o-s1.keras
+Test-time augmentation: 8 rotations and flips
+
+Log-probability offsets (6, 7, 8), fitted on validation: +0.0, 0, +0.0
+
+== v8-o-s1-tta on validation ==
+Per-pit accuracy: 1014/1400   macro-F1 0.727
+Confusion matrix (rows: true count, columns: predicted count)
+true    <6    6    7    8   >8
+   6     0  305   45    0    0
+   7     0  163  473  134    0
+   8     0    1   43  236    0
+  true 6: 305/350 correct
+  true 7: 473/770 correct
+  true 8: 236/280 correct
+By lighting:
+  daylight     398/560
+  dim          194/280
+  lamp         422/560
+By overlap:
+  natural      641/910
+  stacked      92/140
+  touching     281/350
+Board rule: per-pit counts
+Successful correction rate: 0/35
+False-alarm rate: 15/15
+Unsupported-pattern rate: 48/50
+Board rule: probability comparison (log margin 0.693)
+Successful correction rate: 0/35
+False-alarm rate: 15/15
+Unsupported-pattern rate: 47/50
+Wrote per-pit predictions to dataset/full-s01-s05-resplit-256/predictions-validation-v8-o-s1-tta.csv.
