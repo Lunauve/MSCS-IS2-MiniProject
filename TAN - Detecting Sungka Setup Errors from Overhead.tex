@@ -3,6 +3,11 @@
 \renewcommand{\labelitemi}{\textbullet}
 \usepackage{tikz}
 \usetikzlibrary{positioning}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 \begin{document}
 \title{Detecting Sungka Setup Errors from Overhead Photos Using a Convolutional Neural Network}
@@ -87,6 +92,45 @@ The player will use a phone browser to open a Streamlit app running on a home PC
 \end{figure}
 
 For example, if the checker predicts six shells at T2, eight at B5, and seven elsewhere, the photo will tell the player to add one shell at T2 and remove one at B5. The player can move a shell from B5 to T2 and take a fresh photo to check the correction.
+
+\section{Model Development: What Each Training Run Changed}
+Table~\ref{tab:runs} lists the training runs in order. Each run changes one thing from an earlier run, so the effect of that change can be read on its own. Every score is the \emph{macro-F1} on the test pits: the F1 score is computed separately for six, seven, and eight shells and then averaged, so each count matters equally even though most pits hold seven. A perfect checker scores 1.0, and guessing at random scores about 0.3. The OpenCV baseline scored 0.149 on the Phase~1 test set.
+
+The runs fall into two phases with different test sets, so scores from the two phases cannot be compared directly. In Phase~1, the test photos come from a capture session that the model never saw during training. In Phase~2, all five sessions are pooled, and whole board setups are held out for validation and testing, so every session appears in training. A \emph{seed} sets the random starting weights and the order of the training examples. Retraining with three seeds showed that the seed alone moves the test score by about $\pm$0.01, so a difference smaller than about 0.02 between two single runs is noise.
+
+\begin{table*}[!t]
+\caption{Training runs in order. Unless a range is given, a score is from one run (seed 0); a range covers three seeds. TTA: test-time augmentation.}
+\label{tab:runs}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}P{0.75cm} L L P{1.55cm} L P{0.95cm}@{}}
+\toprule
+\textbf{Run} & \textbf{What changed} & \textbf{Why it was tried} & \textbf{Test macro-F1} & \textbf{What it showed} & \textbf{Kept?} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Phase 1: test photos from a capture session that was not used in training}} \\
+\addlinespace[2pt]
+c & Starting model on the full dataset: four convolutional blocks with one convolution each, random flips, rotations, and brightness changes during training, 200 epochs. & To get a first result on the full dataset. & 0.549 & The model could not even fit the training pits well (the training loss stayed high). It was too weak to learn the task. & Base \\
+d & Two convolutions per block, each followed by batch normalization, which rescales a layer's outputs so that training stays stable. & To help the network fit the training data. & 0.666 & Training improved greatly, and so did every lighting condition. The largest early gain. & Yes \\
+e, f & The learning rate shrinks smoothly to almost zero over training (a cosine schedule). Training moved to the GPU. & The validation score jumped up and down from one epoch to the next. & 0.681 & The scores became steadier but not higher, so choosing the best epoch became more reliable. & Yes \\
+g & Pit images of 256\,\texttimes\,256 pixels instead of 128\,\texttimes\,128. & To give each shell more pixels and detail. & 0.609 & Worse. Each filter now covered a smaller share of the pit, so the network could no longer take in the whole pit to count it. & No \\
+h & 256-pixel images plus a fifth block, so each filter covers about twice the area. & To restore the share of the pit each filter sees. & 0.660 & Most of the loss was recovered, but the result was no better than with 128 pixels, at twice the training time. & No \\
+i & A fifth session added to training: boards in which every pit holds six, or every pit holds eight. & Pits with six or eight shells were rare in training. & 0.618 & Worse. These photos had nearly the same colours as the test session, so the network learned a shortcut, ``looks like this session, so not seven,'' instead of counting. & No \\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\emph{Phase 2: all five sessions pooled; whole board setups held out for validation and testing}} \\
+\addlinespace[2pt]
+j & Run f's model on the new split. & New reference point. & 0.710 & Eights were the weakest class and were often read as seven. & Base \\
+k & Mistakes on eight-shell pits weigh 25\% more in the training loss. & To push the network to stop reading eights as seven. & 0.742 & More eights correct, at the cost of a few sixes. & Yes \\
+l & A second training goal: on each board, also pick out which pit holds the eight and which holds the six (a ranking loss). & To train on whole-board decisions directly. & 0.739 & No gain per pit. The idea of asking for a recount when the model is unsure was kept for the app. & No \\
+m & The features are averaged over each quarter of the pit instead of over the whole pit (quadrant pooling). & To keep some information about where shells lie in the pit. & 0.762--0.777 & Better on touching and stacked shells, worse on loosely spread ones. Within the seed noise of run k. & Until n \\
+m + TTA & No retraining. Each pit is scored in its eight rotated and flipped versions, and the eight answers are averaged. & A single view gives a noisy answer, and the count does not depend on orientation. & 0.801--0.817 & The largest gain since batch normalization, and free. Averaging several trained models on top added nothing (0.815--0.819). & Yes \\
+n & A counting head: the network draws a map of where it sees shells and adds the map up to get a count, instead of picking one of three classes directly. & An extra shell should add to the total, which an average of features does not guarantee. & \textbf{0.837--0.858} (mean 0.849, with TTA) & Clearly better, well beyond the seed noise. About half as many eights were read as seven, and stacked shells and dim light improved. & \textbf{Final} \\
+o & Run n with 256-pixel images. & To make the count more precise with more detail per shell. & 0.681--0.714 (without TTA) & Worse. Each filter saw less than one whole shell, so the map counted shell edges, and the count became noisier. & No \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+The final model is run~n scored with TTA. On the test pits it reaches a macro-F1 of 0.849, the mean of three seeds. The OpenCV baseline has not yet been rerun on the Phase~2 test set; it scored 0.149 in Phase~1. A whole board, however, is judged correct only if all 14 pits are right, and the model still misreads about two pits per photo. The app should therefore ask the player to recount pits where the predicted count is uncertain, instead of always giving a move instruction.
 
 \begin{thebibliography}{1}
 \bibitem{sungka}
