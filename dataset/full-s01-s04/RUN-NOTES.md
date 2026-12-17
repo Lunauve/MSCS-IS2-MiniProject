@@ -299,3 +299,40 @@ Test with TTA (1,470 pits), each seed:
 - Again the seed with the best validation (seed 0) has the lowest test score, so report the three-seed mean, not the best seed.
 
 Reading: the counting head is the first architecture change since batch norm that clearly beats seed noise. With TTA, test macro-F1 rises from 0.808 to 0.849 (mean of three seeds), and validation agrees (0.810 → 0.841). The gain is where counting should help: 8s called 7 fall from 73–103 to 36–61 (8 recall 0.72–0.80 → 0.82–0.90), stacked pits 0.69–0.72 → 0.79–0.84, touching 0.83–0.84 → 0.91–0.94, and dim 0.73–0.77 → 0.78–0.82. Natural pits stay the same (0.81–0.84). Summing a density map makes each extra shell add to the total, while averaging features (runs c–m) does not. Against the proposed pass marks, seeds 1 and 2 pass everything per pit: macro-F1 ≥ 0.80, every class ≥ 0.80 recall, and every lighting ≥ 0.80 F1. Seed 0 misses only on 7 recall (0.796) and dim (0.775). The weak class is now 7, which is the one boards depend on (12 of 14 pits): boards are still not usable, though photos with all 14 pits right rose from 5–8 to 15–18 of 105. Run n is the new base model. Next: look at the density maps (does it put about 1 per shell?), and aim at 7s called 6 or 8.
+
+**Run n density maps (2026-12-17).** `density_maps.py` averages run n's 16×16 density map over the 8 rotations and flips (each turned back first), so its sum is the TTA count c. It writes `counts-<split>-<model>.csv` (c and the nearest count for every pit, in `dataset/full-s01-s05-resplit`) and the figure `progress-report/run-n-density-maps.png` (seed 0, test, 4 random pits per outcome: crop | density overlay). The nearest count to c gives 1230/1470 on test for seed 0 (averaging probabilities in v8: 1233).
+
+Count c by true count (mean ± sd):
+
+| Model | Split | Sharpness s | True 6 | True 7 | True 8 | c within 0.5 of true (6 / 7 / 8) |
+|---|---|---|---|---|---|---|
+| n, seed 0 | test | 2.37 | 5.88 ± 0.38 | 6.87 ± 0.40 | 7.89 ± 0.50 | 0.85 / 0.80 / 0.74 |
+| n, seed 0 | validation | 2.37 | 5.92 ± 0.35 | 6.89 ± 0.41 | 7.95 ± 0.43 | 0.85 / 0.80 / 0.78 |
+| n, seed 1 | validation | 2.91 | 6.11 ± 0.35 | 7.06 ± 0.42 | 8.05 ± 0.40 | 0.83 / 0.80 / 0.80 |
+| n, seed 2 | validation | 2.76 | 6.11 ± 0.34 | 7.09 ± 0.42 | 8.09 ± 0.40 | 0.85 / 0.78 / 0.81 |
+
+- c is in shell units: the means are 1.0–1.06 apart from one class to the next, although training only ever saw the three class labels.
+- The density sits on the shells, never on the wood of the pit. But it is **not one blob per shell**: a light layer covers every shell, with hot spots where shells touch or overlap in the middle of the pile. The model counts by shell area plus a correction for crowding, not by finding each shell.
+- The errors in the figure fit this: 8s called 7 are tight piles where shells hide each other (less visible area); 7s called 6 also have shells under others; 7s called 8 are often loose piles of large or bright shells.
+- Each seed has a small bias (seed 0 counts about 0.1 low, which is why it calls 115 test 7s a 6; seeds 1 and 2 count about 0.06–0.1 high). The bias is small next to the spread: the sd is about 0.4 shells for every class, and with sd 0.4 only about 80% of pits land within 0.5 of the truth, which is the per-class recall seen. A shift fitted on validation would gain little.
+
+Reading: what limits run n now is how precise the count is (sd about 0.4), not bias between classes. Per-pit accuracy of 98% (the app-level bar) needs the sd to fall to about 0.2. Fixing the bias will not get there; ways to make the count sharper are larger crops with the counting head (more pixels per shell, which run g/h could not use with pooling), or more training pits of tight and stacked piles.
+
+## Run o: counting head on 256 crops (2026-12-17)
+`dataset/full-s01-s05-resplit-256/pits.csv` is the pooled split with 256 crops: s01–s04 from `prepared-all-256`, s05 from the new `prepared-s05-256` (`prepare_dataset.py labels.csv calibration.json dataset/prepared-s05-256 --photos dataset/IS2-Dataset-S05 --size 256`, 60 photos, 0 rejected). All columns except `image` are identical to `full-s01-s05-resplit/pits.csv`. 10 of the 60 s05 photos have a RANSAC inlier count 1–2 off the 128 run (e.g. 201 vs 200), which is RANSAC's run-to-run noise, not a different alignment.
+
+**Run o.** Run n (`train_checker_v9.py`, seeds 0, 1 and 2, GPU) with one change: **256 crops** (density map 32×32, one cell = 8 px of the 256 crop). About 20 s per epoch, about 70 min per seed. Models `full-o*.keras`, logs `train-log-o*.txt`, predictions, `eval-log-v8-o*-tta-val.txt`, `density-log-o*-val.txt` and `counts-validation-full-o*.csv` are in `dataset/full-s01-s05-resplit-256`. Set before training: better if mean validation macro-F1 with TTA is 0.86 or higher with a count sd clearly below run n's 0.4; 0.83–0.86 a tie; below 0.83 worse.
+
+| Run, seed | Training loss (ep 1 → 200) | Best val (ep) | Val ep 151–200 | Val with TTA | Test (no TTA) | Count sd on validation (6 / 7 / 8) |
+|---|---|---|---|---|---|---|
+| n, 0–2 | 3.04 → 0.23–0.28 | 0.801–0.829 | mean 0.777–0.792 | 0.837–0.848 | 0.800–0.817 | 0.34–0.35 / 0.41–0.42 / 0.40–0.43 |
+| o, 0 | 2.71 → 0.45 | 0.732 (ep 175) | mean 0.713, range 0.67–0.73 | 0.765 | 0.699 | 0.50 / 0.57 / 0.54 |
+| o, 1 | 2.03 → 0.48 | 0.709 (ep 195) | mean 0.692, range 0.68–0.71 | 0.727 | 0.681 | 0.51 / 0.60 / 0.58 |
+| o, 2 | 1.98 → 0.46 | 0.716 (ep 199) | mean 0.696, range 0.64–0.72 | 0.743 | 0.714 | 0.49 / 0.59 / 0.57 |
+
+- Mean over seeds: validation with TTA 0.745 (n 0.841), test without TTA 0.698 (n 0.809). Test was not scored with TTA: validation already decided.
+- Validation with TTA, 6 / 7 / 8 correct: seed 0 308/520/243, seed 1 305/473/236, seed 2 305/494/240 (n: 308–333 / 600–615 / 241–261). The loss is almost all in 7s: 6s and 8s stay level with n, while 7 recall falls from about 0.79 to 0.61–0.68, split between 7 called 6 and 7 called 8.
+- Mean c is close to the truth (5.90–5.97 / 6.95–7.01 / 8.08–8.13), so there is no bias; learned sharpness s 1.49–1.62 (n: 2.4–2.9), because the count is noisier.
+- The density maps at 256 are spiky: several small hot spots per shell, mostly on edges and on the seams where shells touch, and a little on the wood near the rim. At 128 the mass covered each shell evenly.
+
+Reading: **worse** on all three seeds: validation with TTA 0.727–0.765 against 0.837–0.848, a gap of about 0.10 in the means, ten times the seed noise. The count is less precise (sd 0.49–0.60 against 0.34–0.43), and the training loss stays at 0.45–0.48, the same underfit as run g (0.44). Same cause as run g: with four blocks each feature sees about 68 px, which at 256 is less than one shell (shells are about 40×60 px), so the head counts shell edges and seams, and their number depends on how the pile lies. Larger crops do not help the counting head with this backbone. Run n stays the base model.
