@@ -27,8 +27,9 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
-# Demo video (1.7 GB, over GitHub's 100 MB file limit)
-20261218_084222.mp4
+# Demo videos (1.7 GB and 141 MB, over GitHub's 100 MB file limit)
+Sungka Checker App Demo Streamlit.mp4
+Sungka Checker App Demo Streamlit - small.mp4
 
 # Untracked on purpose: re-downloadable tool and rebuildable crops
 tools/

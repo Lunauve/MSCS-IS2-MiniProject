@@ -1,13 +1,20 @@
 \documentclass[conference]{IEEEtran}
 % Based on the supplied IEEE conference template (June 2024).
 \renewcommand{\labelitemi}{\textbullet}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{positioning}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
+\usepackage{multirow}
+\graphicspath{{figures/}}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+% Confusion-matrix cell: \cm{shade, about 0.7 x the row percent}{text}
+\newcommand{\cm}[2]{\cellcolor{teal!#1}\ifnum #1>40 \textcolor{white}{#2}\else #2\fi}
 
 \begin{document}
 \title{Detecting Sungka Setup Errors from Overhead Photos Using a Convolutional Neural Network}
@@ -18,85 +25,113 @@ Cebu City\\
 alyssajoyce.tan@cit.edu}}
 \maketitle
 
-\section{Description of the Problem}
-A sungka board has 14 small pits and a larger pit at each end~\cite{sungka}. For the setup checked in this project, each small pit should hold seven shells before the first move. A player who loses count during setup can place all 98 shells on the board and still have an incorrect starting position. Moving one shell between two correctly filled pits leaves six in one pit and eight in the other. Counting the shells on the whole board would miss the error.
+\begin{abstract}
+A sungka board starts with seven shells in each of its 14 small pits. If one shell lands in the wrong pit, the board still holds 98 shells, so counting the total does not reveal the error; only the count in each pit does. This paper presents a checker that reads one overhead phone photo, aligns it to a reference board, crops the 14 pits, and classifies each as holding six, seven, or eight shells. The classifier is a small convolutional neural network (about 0.3 million parameters) trained from scratch on 6,440 hand-counted pit crops from 460 original photos. Its final form sums a non-negative shell-density map to a count, and each pit is scored in eight rotated and flipped views. On 1,470 test pits from 21 held-out board setups, the model reaches a per-pit macro-F1 of 0.849 (mean of three seeds; 85.1\% of pits exact), against 0.154 for an OpenCV baseline that counts connected regions. Whole boards remain the main limitation: the model misreads about two pits per photo, so only 15 to 18 of 105 test photos are entirely correct. A Streamlit app runs the model on a phone photo and marks each pit that needs a shell added or removed.
+\end{abstract}
 
-\section{Project Rationale and Significance}
-The starting count determines how many shells a player picks up on the first move. For someone returning to a partly arranged board after an interruption, a photo that identifies both affected pits would show where to take a shell and where to place it. The project will test whether a single overhead view of one physical board contains enough information to make that correction. Touching shells can have a shared outline, and a fully hidden shell may leave no visible clue.
+\begin{IEEEkeywords}
+convolutional neural network, object counting, density map, test-time augmentation, sungka
+\end{IEEEkeywords}
 
-\section{General and Specific Objectives}
+\section{Introduction}
+Sungka is a Filipino mancala game played on a wooden board with 14 small pits and a larger store at each end~\cite{sungka}. In the setup checked here, each small pit holds seven shells before the first move, 98 in all. A player who loses count while filling the board can still place all 98 shells and have a wrong starting position: moving one shell between two correct pits leaves six in one and eight in the other. Because the total is unchanged, counting the whole board misses the error.
+
+The starting counts decide how the first moves play out, so a wrong setup changes the game. A photo-based checker that names the affected pits lets the player fix the board without recounting all 98 shells. The intended users are casual players, families, and learners who set up the board by hand.
+
+The task is harder than it looks. The difference between classes is a single shell. Shells touch and pile on one another, so their outlines merge, and a fully hidden shell may leave no visible trace. The photos are taken by hand under daylight, lamp, and dim light. And errors are rare: a board with one moved shell has twelve sevens and only one six and one eight.
+
+\section{Objectives}
 \subsection{General Objective}
-Develop and evaluate a photo-based checker that identifies one-shell setup errors on one sungka board photographed from a fixed overhead position.
+Develop and evaluate a photo-based checker that finds one-shell setup errors on a sungka board photographed from overhead.
 
 \subsection{Specific Objectives}
 \begin{enumerate}
-\item Train a classifier to distinguish six, seven, and eight shells in each small pit, excluding the two end stores.
-\item Mark each affected pit on the board photo and tell the player whether to add or remove one shell.
-\item Compare the classifier with a baseline that counts visible shell shapes. On fresh, hand-verified setups, measure exact pit counts, successful whole-board corrections, and false alarms on correctly arranged boards.
+\item Train a classifier, from scratch, that distinguishes six, seven, and eight shells in each small pit, excluding the two stores.
+\item Build an app that accepts a phone photo of the board and marks each pit that needs one shell added or removed.
+\item Compare the classifier with an OpenCV baseline on the same held-out test pits, per pit and per whole board.
 \end{enumerate}
+Before testing, the per-pit target was set at a macro-F1 of at least 0.80 with at least 0.80 recall for each class.
 
-\section{Proposed ML/DL Approach or Algorithm}
-\subsection{Pit Classification}
-I will train a small convolutional neural network (CNN) in Python using the two-dimensional convolution layer in Keras~\cite{keras}. The fixed camera position allows the same classifier to examine each pit. Each training image needs only a verified shell count, which I can record even when overlapping shells make their individual outlines hard to trace.
+\section{Dataset}\label{sec:data}
+\subsection{Collection and Labels}
+All photos are original. One physical board and its shells were photographed from overhead with a handheld phone over five capture sessions (s01 to s05). A \emph{setup} is one arrangement of shells on the board. Each setup was hand-counted pit by pit, recorded, and then photographed five times, so its five photos share the same labels. Pits are named T1--T7 (top row) and B1--B7 (bottom row), left to right.
 
-Each input will be a padded 128\,\texttimes\,128 RGB pit image with pixel values scaled to [0,\,1]. Two convolutional blocks will use 16 and 32 filters, respectively, with 3\,\texttimes\,3 kernels, rectified linear activations, and 2\,\texttimes\,2 max pooling. A third convolution with 64 filters and a rectified linear activation will feed a global average pooling layer. A three-unit softmax layer will score the possible shell counts. The highest score will determine the prediction for that pit.
+There are three kinds of setups (Table~\ref{tab:data}). \emph{Mixed} boards have random counts of six, seven, and eight, with the shells either touching or piled so that some are partly hidden. \emph{Board} setups start from all sevens; most then have one shell moved between two named pits, and the rest are left correct. Session s05 adds boards with every pit at six or every pit at eight, so that six and eight are less rare in training. Lighting is daylight, lamp, or dim; sessions s03 and s04 have no dim photos.
 
-Even a board with one misplaced shell supplies 12 seven-shell examples and only one example of each other class. I will train with Adam~\cite{adam} and weighted cross-entropy, assigning weights inversely proportional to class frequencies in the training data. I will keep the weights from the epoch with the highest validation macro-F1, which gives each count class equal weight.
+In total there are 92 setups, 460 photos, and 6,440 pit crops: 1,370 sixes, 3,700 sevens, and 1,370 eights. Fig.~\ref{fig:crops} shows example crops.
 
-\subsection{Baseline and Evaluation}
-An OpenCV baseline will separate shells from the board by thresholding each pit image, remove small specks, and count connected foreground regions using OpenCV's connected-component labeling~\cite{opencv}. I will choose the threshold and minimum region size on training and validation images and fix them before testing. A baseline count of five, for example, would instruct the player to add two shells. Keeping the raw count makes it possible to score the actual consequence of merged outlines.
-
-I will test both methods on the same fresh setups from a held-out capture session and report the numerator and denominator for each measure.
-\begin{itemize}
-\item \emph{Per-pit accuracy} is the fraction of test pits with the exact hand-verified count. I will also report it separately for pits containing six, seven, and eight shells.
-\item \emph{Successful correction rate} is the fraction of misplaced-shell boards for which both adjustments are exactly right and every other pit is left unmarked.
-\item \emph{False-alarm rate} is the fraction of correctly arranged boards on which the checker flags at least one pit.
-\end{itemize}
-I will inspect misclassified crops alongside their verified counts to see where overlap may have obscured a shell.
-
-\section{Initial Dataset Source and Acquisition Plan}
-I will collect original overhead photographs of one physical sungka board and its 98 shells before play. Board selection and photo collection are pending. Each photograph will show one independently arranged setup and yield 14 labeled pit images.
-
-\begin{enumerate}
-\item \emph{Check visibility.} Photograph one pit with six, seven, and eight shells in several arrangements. Compare visible counts with physical counts to choose lighting and camera height.
-\item \emph{Arrange and photograph the board.} Mark the board and camera positions to keep the orientation fixed. In every session, photograph both correctly filled boards and boards with one shell moved. Rearrange the shells for every example and rotate the source and destination across both rows. Prioritize moved-shell setups to obtain more six- and eight-shell examples while retaining correct boards for false-alarm testing.
-\item \emph{Verify labels.} Record the filename, capture session, and physical count in each pit before disturbing the board. Label positions from left to right as T1--T7 in the top row and B1--B7 in the bottom row. Keep one clear photo per arrangement. Retake blurred or clipped shots and retain natural overlap when the hand count is verified.
-\item \emph{Split by session.} Assign whole sessions to training, validation, or testing. Keep each photo and its 14 crops together, and record board types and class counts for each split. For the final test, reset the camera to its marked position and photograph fresh setups.
-\end{enumerate}
-
-The preparation script will crop each small pit, resize it, and pad it to the model input size. Each crop will retain its pit position and parent photo so the predictions can be scored together. I will frame only the board and shells, review photos for identifying details, keep originals in project storage, and strip metadata from submitted images. If I publish the dataset, I will specify its license.
-
-\section{Initial System Concept and Workflow Diagram}
-The player will use a phone browser to open a Streamlit app running on a home PC on the same network. The PC will apply the training crop positions and preprocessing to the uploaded photo, then map each independent prediction back to its pit. Fig.~\ref{fig:workflow} shows the two possible displays.
-
-\begin{figure}[htbp]
+\begin{table}[!t]
+\caption{Setups by kind and split. Each setup has 5 photos and 70 pit crops.}
+\label{tab:data}
 \centering
-\begin{tikzpicture}[
-  node distance=4mm,
-  workflow box/.style={draw, rounded corners, align=center, font=\footnotesize,
-               inner sep=3pt, text width=.78\columnwidth},
-  result/.style={workflow box, text width=.36\columnwidth},
-  flow/.style={->, >=stealth}]
-\node[workflow box] (phone) {Player takes an overhead photo and uploads it through the phone browser};
-\node[workflow box, below=of phone] (prep) {Home PC crops the 14 small pits, then resizes, pads, and scales each image};
-\node[workflow box, below=of prep] (cnn) {CNN predicts six, seven, or eight shells for each labeled pit};
-\node[result, below=7mm of cnn, xshift=-.225\columnwidth] (pass) {All pits have a predicted count of seven\\[2pt]\emph{Setup looks correct}};
-\node[result, below=7mm of cnn, xshift=.225\columnwidth] (flag) {Any pit scores six or eight\\[2pt]Mark each with \emph{Add one shell} or \emph{Remove one shell}};
-\draw[flow] (phone) -- (prep);
-\draw[flow] (prep) -- (cnn);
-\draw[flow] (cnn.south) -- ++(0,-3mm) -| (pass.north);
-\draw[flow] (cnn.south) -- ++(0,-3mm) -| (flag.north);
-\end{tikzpicture}
-\caption{From phone upload to the result shown with the board photo on the same Streamlit page.}
-\label{fig:workflow}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Kind of setup} & \textbf{Train} & \textbf{Val.} & \textbf{Test} & \textbf{All} \\
+\midrule
+Mixed counts & 15 & 7 & 8 & 30 \\
+One shell moved & 26 & 7 & 7 & 40 \\
+All sevens (correct board) & 4 & 3 & 3 & 10 \\
+All sixes or all eights (s05) & 6 & 3 & 3 & 12 \\
+\midrule
+Setups & 51 & 20 & 21 & 92 \\
+Pits & 3,570 & 1,400 & 1,470 & 6,440 \\
+\quad holding six & 715 & 350 & 305 & 1,370 \\
+\quad holding seven & 2,140 & 770 & 790 & 3,700 \\
+\quad holding eight & 715 & 280 & 375 & 1,370 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=.82\columnwidth]{pit-crops.png}
+\caption{Pit crops (128\,\texttimes\,128) with six, seven, and eight shells under the three lighting conditions.}
+\label{fig:crops}
 \end{figure}
 
-For example, if the checker predicts six shells at T2, eight at B5, and seven elsewhere, the photo will tell the player to add one shell at T2 and remove one at B5. The player can move a shell from B5 to T2 and take a fresh photo to check the correction.
+\subsection{Split}
+All five sessions are pooled and split \emph{by setup}: every photo and crop of a setup goes to the same split, so the test set never contains a board the model saw during training. Setups were grouped by kind, lighting, and overlap, and about 20\% of each group went to validation and 20\% to test. Among 5,000 random assignments, the one with the most even mix of sessions and classes across splits was kept. Table~\ref{tab:data} gives the result. Validation is used to choose checkpoints and settings; the test set was scored only for frozen models.
 
-\section{Model Development: What Each Training Run Changed}
-Table~\ref{tab:runs} lists the training runs in order. Each run changes one thing from an earlier run, so the effect of that change can be read on its own. Every score is the \emph{macro-F1} on the test pits: the F1 score is computed separately for six, seven, and eight shells and then averaged, so each count matters equally even though most pits hold seven. A perfect checker scores 1.0, and guessing at random scores about 0.3. The OpenCV baseline scored 0.149 on the Phase~1 test set.
+\subsection{Privacy and Licensing}
+The photos show only the board and shells on a table, with no people, faces, or personal items. The dataset was collected by the author and is used only for this project.
 
-The runs fall into two phases with different test sets, so scores from the two phases cannot be compared directly. In Phase~1, the test photos come from a capture session that the model never saw during training. In Phase~2, all five sessions are pooled, and whole board setups are held out for validation and testing, so every session appears in training. A \emph{seed} sets the random starting weights and the order of the training examples. Retraining with three seeds showed that the seed alone moves the test score by about $\pm$0.01, so a difference smaller than about 0.02 between two single runs is noise.
+\section{Method}\label{sec:method}
+\subsection{Preprocessing}
+Because the phone was handheld, each photo is first aligned to a reference photo of the board. SIFT features~\cite{sift} are matched between the two, and a homography is fitted with RANSAC~\cite{ransac}; a photo with fewer than 20 inlier matches is rejected (none of the 460 were). The 14 pit boxes, marked once on the reference, are then cropped from the aligned photo. Each crop (about 380 pixels square) is resized and padded to 128\,\texttimes\,128 RGB, with pixel values scaled to [0,\,1].
+
+During training only, each crop is randomly flipped, rotated by any angle, shifted by up to 5\%, and changed in brightness and contrast by up to 20\%. The shell count does not depend on the pit's orientation or lighting, so the model should not either.
+
+\subsection{Model Architecture}
+Fig.~\ref{fig:arch} shows the final model (run~n). The backbone has four blocks; each applies two 3\,\texttimes\,3 convolutions, each followed by batch normalization~\cite{batchnorm} and ReLU. The blocks use 16, 32, 64, and 128 filters, with 2\,\texttimes\,2 max pooling between blocks, leaving a 16\,\texttimes\,16\,\texttimes\,128 feature map.
+
+Instead of global pooling and a dense layer, a \emph{density counting head} follows, in the spirit of density-based counting~\cite{lempitsky}. A 1\,\texttimes\,1 convolution with softplus activation turns the features into a 16\,\texttimes\,16 map that is never negative. Its sum over all 256 cells is the count $c$. Class $k \in \{6, 7, 8\}$ then scores $-s(c-k)^2$, where $s>0$ is learned, and a softmax turns the three scores into probabilities. The model has about 0.3 million parameters and is trained from scratch, with no pretrained weights.
+
+The head was chosen because an extra shell should always raise the output. When features are averaged and passed to a dense layer, nothing guarantees this; with a sum of non-negative cells, more shell area means a larger count. Training uses only the class label, never shell positions.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{architecture.png}
+\caption{Final model (run~n). Each convolution is 3\,\texttimes\,3 with batch normalization and ReLU. The density map is summed to a count $c$, and class $k$ scores $-s(c-k)^2$ with learned $s$.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Training}
+The model is trained in Keras~\cite{keras} with Adam~\cite{adam}, a learning rate of 0.001 that decays along a cosine curve~\cite{sgdr} to 0.00001, a batch size of 32, and 200 epochs. The loss is cross-entropy with class weights inversely proportional to class frequency in training, and the weight for eight is multiplied by a further 1.25. The checkpoint kept is the epoch with the best validation macro-F1. The model was trained with three random seeds (0, 1, 2), which set the starting weights and the order of examples.
+
+\subsection{Test-Time Augmentation}
+At test time each crop is scored in eight views (four rotations of the crop and of its mirror image), and the eight probability vectors are averaged. The highest average gives the prediction. This needs no retraining.
+
+\subsection{OpenCV Baseline}
+The baseline converts each crop to grayscale, keeps pixels brighter than a threshold, and counts connected regions larger than a minimum area using OpenCV's connected-component labeling~\cite{opencv}. The threshold (190) and minimum area (80 pixels) were chosen by grid search on the training and validation pits and then fixed. Its raw count is kept, so a count of five is scored as wrong rather than rounded to six.
+
+\subsection{Metrics}
+The main metric is \emph{macro-F1}: the F1 score is computed for six, seven, and eight separately and then averaged, so each class counts equally although most pits hold seven. Per-pit accuracy and per-class precision and recall are also reported. For whole boards, a photo is \emph{all correct} if all 14 pits are right; a one-move board is \emph{fixed} if the six and the eight are found and every other pit is read as seven; and a correct board raises a \emph{false alarm} if any pit is read as six or eight. Confidence intervals come from resampling the 21 test setups (2,000 draws).
+
+\section{Model Development}\label{sec:runs}
+Table~\ref{tab:runs} lists the training runs in order. Each run changes one thing from an earlier run, so the table reads as an ablation study. The runs fall into two phases with different test sets, so scores from different phases cannot be compared. In Phase~1, the test photos came from a capture session that the model never saw in training; there, the OpenCV baseline scored 0.149. Phase~2 uses the pooled split of Section~\ref{sec:data}. Retraining with three seeds showed that the seed alone moves the test score by about $\pm$0.01, so differences under about 0.02 between single runs are noise.
+
+Three changes clearly beat that noise: batch normalization (run~d), test-time augmentation, and the density counting head (run~n). Larger crops (runs g, h, o), adding the all-six and all-eight boards to a session-based split (run~i), and a board-level ranking loss (run~l) did not help.
 
 \begin{table*}[!t]
 \caption{Training runs in order. Unless a range is given, a score is from one run (seed 0); a range covers three seeds. TTA: test-time augmentation.}
@@ -121,20 +156,152 @@ i & A fifth session added to training: boards in which every pit holds six, or e
 \addlinespace[2pt]
 j & Run f's model on the new split. & New reference point. & 0.710 & Eights were the weakest class and were often read as seven. & Base \\
 k & Mistakes on eight-shell pits weigh 25\% more in the training loss. & To push the network to stop reading eights as seven. & 0.742 & More eights correct, at the cost of a few sixes. & Yes \\
-l & A second training goal: on each board, also pick out which pit holds the eight and which holds the six (a ranking loss). & To train on whole-board decisions directly. & 0.739 & No gain per pit. The idea of asking for a recount when the model is unsure was kept for the app. & No \\
+l & A second training goal: on each board, also pick out which pit holds the eight and which holds the six (a ranking loss). & To train on whole-board decisions directly. & 0.739 & No gain per pit. & No \\
 m & The features are averaged over each quarter of the pit instead of over the whole pit (quadrant pooling). & To keep some information about where shells lie in the pit. & 0.762--0.777 & Better on touching and stacked shells, worse on loosely spread ones. Within the seed noise of run k. & Until n \\
-m + TTA & No retraining. Each pit is scored in its eight rotated and flipped versions, and the eight answers are averaged. & A single view gives a noisy answer, and the count does not depend on orientation. & 0.801--0.817 & The largest gain since batch normalization, and free. Averaging several trained models on top added nothing (0.815--0.819). & Yes \\
+m + TTA & No retraining. Each pit is scored in its eight rotated and flipped versions, and the eight answers are averaged. & A single view gives a noisy answer, and the count does not depend on orientation. & 0.801--0.817 & The largest gain since batch normalization, at no training cost. Averaging several trained models on top added nothing (0.815--0.819). & Yes \\
 n & A counting head: the network draws a map of where it sees shells and adds the map up to get a count, instead of picking one of three classes directly. & An extra shell should add to the total, which an average of features does not guarantee. & \textbf{0.837--0.858} (mean 0.849, with TTA) & Clearly better, well beyond the seed noise. About half as many eights were read as seven, and stacked shells and dim light improved. & \textbf{Final} \\
 o & Run n with 256-pixel images. & To make the count more precise with more detail per shell. & 0.681--0.714 (without TTA) & Worse. Each filter saw less than one whole shell, so the map counted shell edges, and the count became noisier. & No \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
-The final model is run~n scored with TTA. On the test pits it reaches a macro-F1 of 0.849, the mean of three seeds. On the same Phase~2 test pits, the OpenCV baseline, with its threshold and minimum region size fixed on training and validation images, scores 0.154 (145 of 1,470 pits right; 0 of 350 in dim light), so the gap is 0.695 (95\% interval 0.636 to 0.742 when the 21 test setups are resampled). The baseline mostly undercounts, because touching shells merge into one region and shells in dim or lamp light fall below the fixed threshold. A whole board, however, is judged correct only if all 14 pits are right, and the model still misreads about two pits per photo. The app should therefore ask the player to recount pits where the predicted count is uncertain, instead of always giving a move instruction.
+\section{Results}\label{sec:results}
+All results in this section are on the 1,470 test pits (105 photos, 21 setups) of the pooled split, for run~n with test-time augmentation. Unless stated otherwise, they are the mean of the three seeds.
 
-\begin{thebibliography}{1}
+\subsection{Per-Pit Results}
+Table~\ref{tab:main} compares run~n with the baseline. Run~n reaches a macro-F1 of 0.849 (seeds: 0.837, 0.853, 0.858) and reads 85.1\% of pits exactly; the baseline reaches 0.154 and 9.9\% (145 pits). The gap of 0.695 has a 95\% confidence interval of 0.636 to 0.742, and it was never zero or less in any resample. The counting head alone, compared with run~m under the same test-time augmentation and seeds, adds 0.041 (95\% interval 0.015 to 0.072). On validation, run~n scores 0.841.
+
+Run~n meets the per-pit target: macro-F1 is above 0.80, recall is above 0.80 for every class (Table~\ref{tab:main}), and each lighting condition is above 0.80 on average. Seed~0 alone falls just short on seven recall (0.796) and dim light (0.775).
+
+The baseline fails mainly by undercounting: 948 of the 1,470 pits get fewer than six regions, and 457 get none. Touching shells merge into one region, and shells in dim or lamp light fall below the fixed threshold, so it gets no dim pit right.
+
+\begin{table}[!t]
+\caption{Test results. Run~n: mean of three seeds with TTA.}
+\label{tab:main}
+\centering
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& \textbf{Baseline} & \textbf{Run n} \\
+\midrule
+Macro-F1 & 0.154 & \textbf{0.849} \\
+Per-pit accuracy & 9.9\% & \textbf{85.1\%} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\emph{Per class: precision / recall}} \\
+Six & 0.23 / 0.12 & 0.78 / 0.93 \\
+Seven & 0.53 / 0.09 & 0.91 / 0.81 \\
+Eight & 0.33 / 0.09 & 0.82 / 0.87 \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\emph{Macro-F1 by lighting}} \\
+Daylight (560 pits) & 0.239 & 0.870 \\
+Lamp (560 pits) & 0.129 & 0.833 \\
+Dim (350 pits) & 0.000 & 0.807 \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\emph{Whole photos (105)}} \\
+All 14 pits correct & 0 & 15--18 \\
+Moved boards fixed (of 35) & 0 & 1--4 \\
+False alarms on correct boards (of 15) & 15 & 14--15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Confusion Matrix}
+Table~\ref{tab:confusion} gives the confusion matrix, summed over the three seeds (each test pit counted three times) and normalized by row. Errors almost always land on a neighboring count; a six read as eight or an eight read as six is rare (14 of 4,410). Sixes are found best (93.2\% recall), but the model also calls 10.0\% of sevens six, which lowers six's precision. Eights are mostly lost to seven (11.9\%), usually in tight piles where shells hide each other. Seven, the class a correct board depends on, has the lowest recall (81.1\%), with its errors split almost evenly between six and eight.
+
+\begin{table}[!t]
+\caption{Confusion matrix of run~n with TTA on the test pits, summed over three seeds. Each row is a true count; cells give the share of that row and the number of pits.}
+\label{tab:confusion}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}cc|C{1.95cm}C{1.95cm}C{1.95cm}@{}}
+\multicolumn{2}{c}{} & \multicolumn{3}{c}{\textbf{Predicted}} \\
+\multicolumn{2}{c}{} & \textbf{6} & \textbf{7} & \textbf{8} \\
+\cline{2-5}
+\multirow{3}{*}{\rotatebox{90}{\textbf{True}}}
+& \textbf{6} & \cm{65}{93.2\% (853)} & \cm{5}{6.7\% (61)} & \cm{0}{0.1\% (1)} \\
+& \textbf{7} & \cm{7}{10.0\% (237)} & \cm{57}{81.1\% (1,921)} & \cm{6}{8.9\% (212)} \\
+& \textbf{8} & \cm{1}{1.2\% (13)} & \cm{8}{11.9\% (134)} & \cm{61}{86.9\% (978)} \\
+\end{tabular}
+\end{table}
+
+A confusion matrix for the baseline is less informative, because its counts range from 0 to over 8: it counts five or fewer regions in 68\% of sixes and sevens and 55\% of eights, so its output barely depends on the true count.
+
+\subsection{What the Model Counts}
+Fig.~\ref{fig:density} shows run~n's density maps. The density falls on the shells and never on the wood of the pit, although the model was given only class labels. The map does not place one blob per shell: a light layer covers every shell, with hot spots where shells touch or overlap. The model appears to count by visible shell area with a correction for crowding. On the test pits, the mean count $c$ is 5.88, 6.87, and 7.89 for true sixes, sevens, and eights (seed~0), so $c$ is in shell units. Its spread is about $\pm$0.4 shells for every class, so only about 80\% of pits land within 0.5 of the true count, which matches the per-class recall. The errors in Fig.~\ref{fig:density} fit this reading: eights read as seven are tight piles with hidden shells, and sevens read as eight are often loose piles of large or bright shells.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.9\textwidth]{density-maps.png}
+\caption{Density maps of run~n (seed~0, test pits). Each pair shows the crop and its density map; $c$ is the sum of the map. Rows: eights read correctly, and the three most common errors.}
+\label{fig:density}
+\end{figure*}
+
+\subsection{Whole Boards}
+A board is right only if all 14 pits are right. With 85\% per-pit accuracy, the chance that 14 pits are all right is roughly $0.85^{14} \approx 10\%$, and the measured rate is 15 to 18 of 105 photos (14--17\%). The model misreads a median of two pits per photo. As a result, it fixes only 1 to 4 of the 35 one-move boards, and it raises a false alarm on 14 or 15 of the 15 correct boards, usually by reading one of the many sevens as six or eight. Reaching about 75\% of boards fully correct would need about 98\% per-pit accuracy.
+
+\section{Application}\label{sec:app}
+The checker runs as a Streamlit app~\cite{streamlit} on a home PC; a phone on the same network opens it in the browser (Fig.~\ref{fig:workflow}). The app aligns the uploaded photo with the same reference and pit boxes used to build the dataset, crops the 14 pits, and scores each with run~n (seed~0, test macro-F1 0.837) in eight views. If the photo cannot be aligned, the app asks the player to retake it from directly above.
+
+The result is shown on a drawing of the board with each pit's predicted count (Fig.~\ref{fig:app}). Pits read as six glow red and pits read as eight glow purple, and a list below gives each such pit with its action, for example ``T1 has 8 shells, remove 1 shell.'' If every pit reads seven, the app reports that the setup looks correct. The player can then fix the flagged pits and take a new photo to check again.
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  node distance=4mm,
+  workflow box/.style={draw, rounded corners, align=center, font=\footnotesize,
+               inner sep=3pt, text width=.78\columnwidth},
+  result/.style={workflow box, text width=.36\columnwidth},
+  flow/.style={->, >=stealth}]
+\node[workflow box] (phone) {Player takes an overhead photo and uploads it through the phone browser};
+\node[workflow box, below=of phone] (prep) {Home PC aligns the photo to the reference board and crops the 14 small pits to 128\,\texttimes\,128};
+\node[workflow box, below=of prep] (cnn) {Run~n scores each pit in 8 rotated and flipped views and averages the probabilities of six, seven, and eight};
+\node[result, below=7mm of cnn, xshift=-.225\columnwidth] (pass) {Every pit reads seven\\[2pt]\emph{Setup looks correct}};
+\node[result, below=7mm of cnn, xshift=.225\columnwidth] (flag) {Any pit reads six or eight\\[2pt]Pit glows, with \emph{add 1 shell} or \emph{remove 1 shell}};
+\draw[flow] (phone) -- (prep);
+\draw[flow] (prep) -- (cnn);
+\draw[flow] (cnn.south) -- ++(0,-3mm) -| (pass.north);
+\draw[flow] (cnn.south) -- ++(0,-3mm) -| (flag.north);
+\end{tikzpicture}
+\caption{From phone upload to the result shown in the Streamlit app.}
+\label{fig:workflow}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=.9\columnwidth]{app-result.png}
+\caption{The app's result on a phone after a board photo is uploaded. Pits read as eight glow purple and pits read as six glow red, and each is listed with the action to take.}
+\label{fig:app}
+\end{figure}
+
+\section{Limitations and Future Work}
+\begin{itemize}
+\item \emph{Whole boards.} Per-pit accuracy is not yet high enough for reliable board-level checks, and almost every correct board raises a false alarm. The app should ask for a recount when a pit's probabilities are close, rather than always giving an instruction.
+\item \emph{Count precision.} The limit is the spread of the count (about $\pm$0.4 shells), not a bias between classes, so shifting the decision thresholds would gain little. More training pits with tight and stacked piles are the most direct way to sharpen it; larger crops did not help this backbone (runs g, h, o).
+\item \emph{Scope of the data.} All photos show one board and one set of shells, taken with one phone. The test set holds out whole setups, but every session appears in training, so the results do not show how the model handles a new board, new shells, or a new room.
+\item \emph{Dim light.} Dim photos come only from s01, s02, and s05, and dim remains the weakest lighting condition.
+\end{itemize}
+
+\section{Conclusion}
+A small CNN trained from scratch on 6,440 hand-counted crops can count the shells in a sungka pit from an overhead photo. With a density counting head and test-time augmentation, it reaches a per-pit test macro-F1 of 0.849, against 0.154 for an OpenCV baseline, and meets the per-pit target set before testing. The changes that mattered were batch normalization, test-time augmentation, and the counting head. Larger crops, an extra loss on whole boards, and model ensembles did not help. The working app marks the pits that need a shell added or removed, but at about two wrong pits per photo, whole-board checks are not yet reliable; that is the next goal.
+
+\section*{Acknowledgment}
+AI coding assistants were used as development support, as permitted by the course. The author collected and labeled the data and checked all code, results, and text.
+
+\begin{thebibliography}{10}
 \bibitem{sungka}
 National Museum of the Philippines, ``Games / Hobbies / Recreation,'' Ethnology Collections. [Online]. Available: {\ttfamily https:/\allowbreak /\allowbreak www.nationalmuseum.gov.ph/\allowbreak our-\allowbreak collections/\allowbreak ethnology/\allowbreak games-\allowbreak hobbies-\allowbreak recreation/\allowbreak }
+
+\bibitem{sift}
+D. G. Lowe, ``Distinctive image features from scale-invariant keypoints,'' \emph{International Journal of Computer Vision}, vol.~60, no.~2, pp.~91--110, 2004.
+
+\bibitem{ransac}
+M. A. Fischler and R. C. Bolles, ``Random sample consensus: A paradigm for model fitting with applications to image analysis and automated cartography,'' \emph{Communications of the ACM}, vol.~24, no.~6, pp.~381--395, 1981.
+
+\bibitem{batchnorm}
+S. Ioffe and C. Szegedy, ``Batch normalization: Accelerating deep network training by reducing internal covariate shift,'' in \emph{Proc. International Conference on Machine Learning}, 2015, pp.~448--456.
+
+\bibitem{lempitsky}
+V. Lempitsky and A. Zisserman, ``Learning to count objects in images,'' in \emph{Advances in Neural Information Processing Systems}, vol.~23, 2010.
 
 \bibitem{keras}
 Keras, ``Conv2D layer,'' \emph{Keras 3 API Documentation}. [Online]. Available: {\ttfamily https:/\allowbreak /\allowbreak keras.io/\allowbreak api/\allowbreak layers/\allowbreak convolution\_layers/\allowbreak convolution2d/\allowbreak }
@@ -142,8 +309,14 @@ Keras, ``Conv2D layer,'' \emph{Keras 3 API Documentation}. [Online]. Available: 
 \bibitem{adam}
 D. P. Kingma and J. Ba, ``Adam: A method for stochastic optimization,'' in \emph{Proc. International Conference on Learning Representations}, 2015. [Online]. Available: {\ttfamily https:/\allowbreak /\allowbreak arxiv.org/\allowbreak abs/\allowbreak 1412.6980}
 
+\bibitem{sgdr}
+I. Loshchilov and F. Hutter, ``SGDR: Stochastic gradient descent with warm restarts,'' in \emph{Proc. International Conference on Learning Representations}, 2017.
+
 \bibitem{opencv}
 OpenCV, ``Structural analysis and shape descriptors,'' \emph{OpenCV 4.13.0 Documentation}. [Online]. Available: {\ttfamily https:/\allowbreak /\allowbreak docs.opencv.org/\allowbreak 4.13.0/\allowbreak d3/\allowbreak dc0/\allowbreak group\_\_imgproc\_\_shape.html}
+
+\bibitem{streamlit}
+Streamlit, ``Streamlit documentation.'' [Online]. Available: {\ttfamily https:/\allowbreak /\allowbreak docs.streamlit.io/}
 \end{thebibliography}
 
 \end{document}
