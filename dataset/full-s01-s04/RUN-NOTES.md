@@ -338,3 +338,19 @@ Reading: what limits run n now is how precise the count is (sd about 0.4), not b
 - The density maps at 256 are spiky: several small hot spots per shell, mostly on edges and on the seams where shells touch, and a little on the wood near the rim. At 128 the mass covered each shell evenly.
 
 Reading: **worse** on all three seeds: validation with TTA 0.727–0.765 against 0.837–0.848, a gap of about 0.10 in the means, ten times the seed noise. The count is less precise (sd 0.49–0.60 against 0.34–0.43), and the training loss stays at 0.45–0.48, the same underfit as run g (0.44). Same cause as run g: with four blocks each feature sees about 68 px, which at 256 is less than one shell (shells are about 40×60 px), so the head counts shell edges and seams, and their number depends on how the pile lies. Larger crops do not help the counting head with this backbone. Run n stays the base model.
+
+## OpenCV baseline on the pooled split, against the final model (2026-12-18)
+`src/baseline_opencv.py dataset/full-s01-s05-resplit --cnn <run n TTA test predictions, seeds 0–2>`. Log `eval-log-baseline.txt`, per-pit predictions `predictions-test-baseline.csv` (baseline and the three run n seeds side by side), both in `dataset/full-s01-s05-resplit`. The baseline is unchanged from `train_checker_v5.py` (grayscale threshold, connected components, minimum blob area; grid search on train + validation, then frozen). No CNN is loaded; run n's numbers come from the v8 TTA files, so they are the same as in the run n table.
+
+Fitted settings: threshold 190, shells brighter than the threshold, minimum area 80 px (train + validation 550/4970, macro-F1 0.162).
+
+| Method (test, 1,470 pits) | Per-pit | Macro-F1 | Daylight / lamp / dim F1 | 6 / 7 / 8 recall | Boards fixed / false alarms |
+|---|---|---|---|---|---|
+| OpenCV baseline | 145 | 0.154 | 0.239 / 0.129 / 0.000 | 0.12 / 0.09 / 0.09 | 0/35, 15/15 (50/50 unsupported) |
+| Run n + TTA, seed 0 | 1233 | 0.837 | 0.858 / 0.829 / 0.775 | 0.97 / 0.80 / 0.82 | 1/35, 15/15 |
+| Run n + TTA, seed 1 | 1255 | 0.853 | 0.872 / 0.831 / 0.822 | 0.91 / 0.81 / 0.89 | see run n |
+| Run n + TTA, seed 2 | 1264 | 0.858 | 0.879 / 0.839 / 0.824 | 0.91 / 0.82 / 0.90 | see run n |
+
+- Gap, mean of the three seeds minus baseline: **+0.695** macro-F1 (0.849 vs 0.154). Resampling the 21 test setups (2,000 draws, all methods scored on each draw): 95% CI +0.636 to +0.742; never 0 or less.
+- The baseline mostly undercounts: 948 of 1,470 test pits get fewer than 6 regions (457 get 0), because touching shells merge into one region and dim or lamp-lit shells fall below the fixed threshold (dim 0/350). It overcounts 117 pits (>8) where bright rim or specular spots split off.
+- Same picture as Phase 1 (141/1400, 0.149), so the baseline does not depend on which split is used.

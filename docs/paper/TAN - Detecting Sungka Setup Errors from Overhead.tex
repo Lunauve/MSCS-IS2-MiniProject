@@ -130,7 +130,7 @@ o & Run n with 256-pixel images. & To make the count more precise with more deta
 \end{tabularx}
 \end{table*}
 
-The final model is run~n scored with TTA. On the test pits it reaches a macro-F1 of 0.849, the mean of three seeds. The OpenCV baseline has not yet been rerun on the Phase~2 test set; it scored 0.149 in Phase~1. A whole board, however, is judged correct only if all 14 pits are right, and the model still misreads about two pits per photo. The app should therefore ask the player to recount pits where the predicted count is uncertain, instead of always giving a move instruction.
+The final model is run~n scored with TTA. On the test pits it reaches a macro-F1 of 0.849, the mean of three seeds. On the same Phase~2 test pits, the OpenCV baseline, with its threshold and minimum region size fixed on training and validation images, scores 0.154 (145 of 1,470 pits right; 0 of 350 in dim light), so the gap is 0.695 (95\% interval 0.636 to 0.742 when the 21 test setups are resampled). The baseline mostly undercounts, because touching shells merge into one region and shells in dim or lamp light fall below the fixed threshold. A whole board, however, is judged correct only if all 14 pits are right, and the model still misreads about two pits per photo. The app should therefore ask the player to recount pits where the predicted count is uncertain, instead of always giving a move instruction.
 
 \begin{thebibliography}{1}
 \bibitem{sungka}
