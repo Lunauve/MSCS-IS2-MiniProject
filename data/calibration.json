@@ -1,5 +1,5 @@
 {
- "reference": "dataset/IS2-Dataset-S01/s01-01-1.jpg",
+ "reference": "../dataset/IS2-Dataset-S01/s01-01-1.jpg",
  "size": [
   4624,
   2084

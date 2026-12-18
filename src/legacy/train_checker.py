@@ -1,12 +1,7 @@
-"""Train and evaluate the sungka setup checker (6, 7 or 8 shells per pit). See 03-proposed-ml-dl-approach.md.
+"""Train and evaluate the sungka setup checker (6, 7 or 8 shells per pit). See docs/proposal/03-proposed-ml-dl-approach.md.
 
 Trains on the output of prepare_dataset.py. Mixed-count boards (Stage 1) are scored per pit;
 correct and one-moved-shell boards (Stage 2) are also scored as whole boards.
-
-Version 2 (run d, 2026-12-12). A copy of train_checker.py with one change: every block has two
-convolutions, each followed by batch normalization (conv -> batch norm -> ReLU). Everything else
-(augmentation, flags, class weights, best-epoch saving, reports) is the same, so train_checker.py
-still reproduces the earlier runs.
 """
 
 import argparse
@@ -53,29 +48,17 @@ def build_model(augment=True, extra_block=False):
         layers.RandomBrightness(0.2, value_range=(0, 1)),
         layers.RandomContrast(0.2, value_range=(0, 1)),
     ] if augment else []
-    # Two convolutions per block let each block see a whole shell edge before pooling.
-    # Batch normalization keeps the training loss from sitting at ln 3 for dozens of epochs.
-    def block(filters):
-        return [
-            layer
-            for _ in range(2)
-            for layer in (
-                layers.Conv2D(filters, 3, padding="same", use_bias=False),
-                layers.BatchNormalization(),
-                layers.Activation("relu"),
-            )
-        ]
-
-    filters = (16, 32, 64, 128) if extra_block else (16, 32, 64)
-    stages = []
-    for i, f in enumerate(filters):
-        if i:
-            stages.append(layers.MaxPooling2D(2))
-        stages.extend(block(f))
     return keras.Sequential([
         keras.Input((128, 128, 3)),
         *augmentation,
-        *stages,
+        layers.Conv2D(16, 3, activation="relu", padding="same"),
+        layers.MaxPooling2D(2),
+        layers.Conv2D(32, 3, activation="relu", padding="same"),
+        layers.MaxPooling2D(2),
+        layers.Conv2D(64, 3, activation="relu", padding="same"),
+        # A fourth block widens each feature's view to about one whole shell.
+        *([layers.MaxPooling2D(2), layers.Conv2D(128, 3, activation="relu", padding="same")]
+          if extra_block else []),
         layers.GlobalAveragePooling2D(),
         layers.Dense(len(COUNTS), activation="softmax"),
     ])
@@ -256,12 +239,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("prepared", type=Path, help="output directory of prepare_dataset.py")
-    parser.add_argument("--model", type=Path, default=Path("sungka-checker-v2.keras"))
+    parser.add_argument("--model", type=Path, default=Path("sungka-checker.keras"))
     parser.add_argument("--epochs", type=int, default=60)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--no-augment", dest="augment", action="store_false",
                         help="train without flips, rotations, shifts and brightness changes")
     parser.add_argument("--extra-block", action="store_true",
-                        help="add a fourth block (128 filters)")
+                        help="add a fourth convolutional block (128 filters) before pooling")
     args = parser.parse_args()
     main(args.prepared, args.model, args.epochs, args.seed, args.augment, args.extra_block)

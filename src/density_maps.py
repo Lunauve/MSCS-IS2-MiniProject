@@ -141,7 +141,7 @@ if __name__ == "__main__":
     parser.add_argument("prepared", type=Path, help="prepared dataset containing pits.csv")
     parser.add_argument("--model", type=Path, help="run N checkpoint (default: full-n.keras in the dataset)")
     parser.add_argument("--split", default="test", choices=("train", "validation", "test"))
-    parser.add_argument("--figure", type=Path, default=Path("progress-report/run-n-density-maps.png"))
+    parser.add_argument("--figure", type=Path, default=Path("docs/progress-report/run-n-density-maps.png"))
     parser.add_argument("--per-row", type=int, default=4, help="example pits per row of the figure")
     parser.add_argument("--seed", type=int, default=0, help="seed for picking the example pits")
     args = parser.parse_args()

@@ -1,4 +1,4 @@
-"""Prepare hand-labeled sungka board photos. See 02-initial-dataset-source-and-acquisition-plan.md.
+"""Prepare hand-labeled sungka board photos. See docs/proposal/02-initial-dataset-source-and-acquisition-plan.md.
 
 The photos are hand-held, so the board sits in a slightly different place in each one. Each photo
 is first aligned to the reference photo in calibration.json (SIFT features on the board and a

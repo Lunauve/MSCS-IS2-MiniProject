@@ -1,7 +1,11 @@
-"""Train and evaluate the sungka setup checker (6, 7 or 8 shells per pit). See 03-proposed-ml-dl-approach.md.
+"""Train and evaluate the sungka setup checker (6, 7 or 8 shells per pit). See docs/proposal/03-proposed-ml-dl-approach.md.
 
 Trains on the output of prepare_dataset.py. Mixed-count boards (Stage 1) are scored per pit;
 correct and one-moved-shell boards (Stage 2) are also scored as whole boards.
+
+Version 4 adds --fifth-block for Run H. It uses five blocks (16, 32, 64, 128, 128 filters)
+with 2x2 max pooling between blocks. On the 256-pixel crops, the last block outputs
+16x16 feature maps before global average pooling.
 """
 
 import argparse
@@ -12,6 +16,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image
+
+# The crops are small (128 or 256 pixels), so OpenCV's threads only add overhead.
+cv2.setNumThreads(1)
 
 
 COUNTS = (6, 7, 8)
@@ -36,7 +43,7 @@ def load(prepared):
     return data
 
 
-def build_model(augment=True, extra_block=False):
+def build_model(augment=True, extra_block=False, size=128, fifth_block=False):
     import keras
     from keras import layers
 
@@ -48,17 +55,31 @@ def build_model(augment=True, extra_block=False):
         layers.RandomBrightness(0.2, value_range=(0, 1)),
         layers.RandomContrast(0.2, value_range=(0, 1)),
     ] if augment else []
+    # Two convolutions per block let each block see a whole shell edge before pooling.
+    # Batch normalization keeps the training loss from sitting at ln 3 for dozens of epochs.
+    def block(filters):
+        return [
+            layer
+            for _ in range(2)
+            for layer in (
+                layers.Conv2D(filters, 3, padding="same", use_bias=False),
+                layers.BatchNormalization(),
+                layers.Activation("relu"),
+            )
+        ]
+
+    filters = (16, 32, 64, 128) if extra_block or fifth_block else (16, 32, 64)
+    if fifth_block:
+        filters += (128,)
+    stages = []
+    for i, f in enumerate(filters):
+        if i:
+            stages.append(layers.MaxPooling2D(2))
+        stages.extend(block(f))
     return keras.Sequential([
-        keras.Input((128, 128, 3)),
+        keras.Input((size, size, 3)),
         *augmentation,
-        layers.Conv2D(16, 3, activation="relu", padding="same"),
-        layers.MaxPooling2D(2),
-        layers.Conv2D(32, 3, activation="relu", padding="same"),
-        layers.MaxPooling2D(2),
-        layers.Conv2D(64, 3, activation="relu", padding="same"),
-        # A fourth block widens each feature's view to about one whole shell.
-        *([layers.MaxPooling2D(2), layers.Conv2D(128, 3, activation="relu", padding="same")]
-          if extra_block else []),
+        *stages,
         layers.GlobalAveragePooling2D(),
         layers.Dense(len(COUNTS), activation="softmax"),
     ])
@@ -171,7 +192,7 @@ def report(name, rows, true, predicted):
         print(f"Unsupported-pattern rate: {unsupported}/{scored}")
 
 
-def main(prepared, model_path, epochs, seed, augment, extra_block):
+def main(prepared, model_path, epochs, seed, augment, extra_block, baseline=True, fifth_block=False):
     import keras
 
     class KeepBestMacroF1(keras.callbacks.Callback):
@@ -200,8 +221,13 @@ def main(prepared, model_path, epochs, seed, augment, extra_block):
     class_weight = {i: len(train_y) / (len(COUNTS) * f) for i, f in enumerate(frequency)}
     print("Training pits per class:", dict(zip(COUNTS, frequency.tolist())))
 
-    model = build_model(augment, extra_block)
-    model.compile(optimizer="adam", loss="sparse_categorical_crossentropy")
+    # The input size follows the crops (128 up to run f, 256 from run g).
+    model = build_model(augment, extra_block, train_x.shape[1], fifth_block=fifth_block)
+    # Cosine decay: the rate falls smoothly from 0.001 to 0.00001 over all epochs, so the late
+    # epochs take small steps and the model settles instead of jumping between good and bad epochs.
+    steps = epochs * int(np.ceil(len(train_y) / 32))
+    schedule = keras.optimizers.schedules.CosineDecay(1e-3, decay_steps=steps, alpha=0.01)
+    model.compile(optimizer=keras.optimizers.Adam(schedule), loss="sparse_categorical_crossentropy")
     model.fit(
         train_x, train_classes,
         epochs=epochs, batch_size=32, verbose=2,
@@ -211,9 +237,10 @@ def main(prepared, model_path, epochs, seed, augment, extra_block):
     model = keras.models.load_model(model_path)
     print(f"Saved the best epoch to {model_path}")
 
-    settings = fit_baseline(np.concatenate([train_x, val_x]), np.concatenate([train_y, val_y]))
-    print("Baseline settings: threshold {}, {} shells, minimum area {} pixels".format(
-        settings[0], "brighter" if settings[1] else "darker", settings[2]))
+    if baseline:
+        settings = fit_baseline(np.concatenate([train_x, val_x]), np.concatenate([train_y, val_y]))
+        print("Baseline settings: threshold {}, {} shells, minimum area {} pixels".format(
+            settings[0], "brighter" if settings[1] else "darker", settings[2]))
 
     split = "test" if "test" in data else "validation"
     if split == "validation":
@@ -221,15 +248,19 @@ def main(prepared, model_path, epochs, seed, augment, extra_block):
     rows, x, y = data[split]
     probabilities = model.predict(x, verbose=0)
     cnn = np.array(COUNTS)[probabilities.argmax(axis=1)]
-    baseline = baseline_counts(x, *settings)
     report(f"CNN on {split}", rows, y, cnn)
-    report(f"OpenCV baseline on {split}", rows, y, baseline)
-
-    output = prepared / f"predictions-{split}.csv"
+    if baseline:
+        base = baseline_counts(x, *settings)
+        report(f"OpenCV baseline on {split}", rows, y, base)
+        output = prepared / f"predictions-{split}.csv"
+    else:
+        # Leave the full run's predictions file (with the baseline column) alone.
+        base = [""] * len(y)
+        output = prepared / f"predictions-{split}-{model_path.stem}.csv"
     with output.open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["image", "board", "pit", "count", "cnn", "baseline", "p6", "p7", "p8"])
-        for row, t, c, b, p in zip(rows, y, cnn, baseline, probabilities):
+        for row, t, c, b, p in zip(rows, y, cnn, base, probabilities):
             writer.writerow([row["image"], row["board"], row["pit"], t, c, b,
                              *(f"{v:.3f}" for v in p)])
     print(f"\nWrote per-pit predictions to {output}. Review the rows where count and cnn differ.")
@@ -239,12 +270,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("prepared", type=Path, help="output directory of prepare_dataset.py")
-    parser.add_argument("--model", type=Path, default=Path("sungka-checker.keras"))
+    parser.add_argument("--model", type=Path, default=Path("sungka-checker-v4.keras"))
     parser.add_argument("--epochs", type=int, default=60)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--no-augment", dest="augment", action="store_false",
                         help="train without flips, rotations, shifts and brightness changes")
     parser.add_argument("--extra-block", action="store_true",
-                        help="add a fourth convolutional block (128 filters) before pooling")
+                        help="add a fourth block (128 filters)")
+    parser.add_argument("--fifth-block", action="store_true",
+                        help="use five convolutional blocks for Run H (includes the fourth block)")
+    parser.add_argument("--skip-baseline", dest="baseline", action="store_false",
+                        help="leave out the OpenCV baseline (for tuning runs; run it for the final model)")
     args = parser.parse_args()
-    main(args.prepared, args.model, args.epochs, args.seed, args.augment, args.extra_block)
+    main(args.prepared, args.model, args.epochs, args.seed, args.augment, args.extra_block,
+         args.baseline, fifth_block=args.fifth_block)

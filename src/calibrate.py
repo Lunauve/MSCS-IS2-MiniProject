@@ -1,4 +1,4 @@
-"""Mark the 14 small pits on the reference board photo. See 02-initial-dataset-source-and-acquisition-plan.md.
+"""Mark the 14 small pits on the reference board photo. See docs/proposal/02-initial-dataset-source-and-acquisition-plan.md.
 
 Every other photo is aligned to this reference before cropping (prepare_dataset.py), so the
 boxes are marked once for the whole dataset. Choose a sharp, straight-on, well-lit photo.
@@ -52,6 +52,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("photo", type=Path, help="the reference board photo")
-    parser.add_argument("--calibration", type=Path, default=Path("calibration.json"))
+    parser.add_argument("--calibration", type=Path, default=Path("data/calibration.json"))
     args = parser.parse_args()
     calibrate(args.photo, args.calibration)

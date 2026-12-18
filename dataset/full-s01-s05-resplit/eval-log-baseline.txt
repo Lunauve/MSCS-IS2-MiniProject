@@ -1,0 +1,37 @@
+Baseline settings (fitted on train + validation): threshold 190, brighter shells, minimum area 80 pixels
+Train + validation: 550/4970   macro-F1 0.162
+
+== OpenCV baseline on test ==
+Per-pit accuracy: 145/1470   macro-F1 0.154
+Confusion matrix (rows: true count, columns: predicted count)
+true    <6    6    7    8   >8
+   6   207   38   28   14   18
+   7   534   81   73   55   47
+   8   207   45   37   34   52
+  true 6: 38/305 correct
+  true 7: 73/790 correct
+  true 8: 34/375 correct
+By lighting:
+  daylight     108/560
+  dim          0/350
+  lamp         37/560
+By overlap:
+  natural      83/910
+  stacked      16/210
+  touching     46/350
+Board rule: per-pit counts
+Successful correction rate: 0/35
+False-alarm rate: 15/15
+Unsupported-pattern rate: 50/50
+Baseline count histogram on test (count: pits): 0: 457, 1: 56, 2: 69, 3: 79, 4: 132, 5: 155, 6: 164, 7: 138, 8: 103, 9: 52, 10: 34, 11: 9, 12: 13, 13: 4, 14: 2, 15: 3
+
+== Comparison on test (1 row per method) ==
+Method           Per-pit  Macro-F1  daylight      lamp       dim  recall 6  recall 7  recall 8
+baseline         145/1470     0.154     0.239     0.129     0.000      0.12      0.09      0.09
+v8-n-tta        1233/1470     0.837     0.858     0.829     0.775      0.97      0.80      0.82
+v8-n-s1-tta     1255/1470     0.853     0.872     0.831     0.822      0.91      0.81      0.89
+v8-n-s2-tta     1264/1470     0.858     0.879     0.839     0.824      0.91      0.82      0.90
+Mean CNN macro-F1 0.849, gap over the baseline +0.695
+Resampling the 21 test setups (2000 draws): 95% CI of the gap +0.636 to +0.742; gap 0 or less in 0.00% of draws
+
+Wrote per-pit predictions to dataset\full-s01-s05-resplit\predictions-test-baseline.csv.

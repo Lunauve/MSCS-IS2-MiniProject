@@ -39,6 +39,6 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path, help="folder with this session's photos from the phone")
     parser.add_argument("session", help="session name, for example s01")
     parser.add_argument("--stage", choices=("1", "2"), required=True)
-    parser.add_argument("--manifest", type=Path, default=Path("labels.csv"))
+    parser.add_argument("--manifest", type=Path, default=Path("data/labels.csv"))
     args = parser.parse_args()
     name_photos(args.manifest, args.session, args.stage, args.folder)

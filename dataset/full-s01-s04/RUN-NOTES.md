@@ -2,6 +2,8 @@
 
 The first model runs on the real split. Each run changes one thing from the run before it, so the effect of each change can be read on its own.
 
+Paths: the scripts named below now live in `src/` (v1–v4 in `src/legacy/`), and `labels.csv` and `calibration.json` in `data/`. Run commands from the project root, for example `python src/train_checker_v9.py dataset/full-s01-s05-resplit`.
+
 ## Data
 `pits.csv` joins the `pits.csv` files of `prepared-s01` to `prepared-s04`. The image paths point back into those folders (`../prepared-s0X/pits/...`), so no crops are copied and the prepared folders are unchanged. The split comes from `labels.csv`, including the 16 pooled s01/s02 dim rows (see the dim workaround). Row 10 has no photos in any session.
 
@@ -32,7 +34,7 @@ The first model runs on the real split. Each run changes one thing from the run 
 |---|---|---|---|---|---|---|---|---|
 | c | `train_checker.py --extra-block --epochs 200` (augmentation on) | `full-c.keras` | `train-log-c.txt` | 1.10 → 0.80 (flat until ~ep 30) | 0.550 (ep 158) | 835/1400 | 0.549 | 142/245, 560/910, 133/245 |
 | d | `train_checker_v2.py --extra-block --epochs 200` (augmentation on) | `full-d.keras` | `train-log-d.txt` | 1.12 → 0.30 (no flat start; still falling) | 0.691 (ep 148) | 1014/1400 | 0.666 | 152/245, 722/910, 140/245 |
-| e0 | `train_checker_v3.py` first version (plateau schedule) `--extra-block --epochs 200` | `full-e-plateau-stopped.keras` | `train-log-e-plateau-stopped.txt` | stopped at ep 98: 1.12 → 0.49, same as d | 0.661 (ep 90), same as d | — | — | — |
+| e0 | `train_checker_v3.py` first version (plateau schedule) `--extra-block --epochs 200` | `full-e-plateau-stopped.keras` (deleted) | `train-log-e-plateau-stopped.txt` (deleted) | stopped at ep 98: 1.12 → 0.49, same as d | 0.661 (ep 90), same as d | — | — | — |
 | e | `train_checker_v3.py --extra-block --epochs 200` (cosine schedule, augmentation on) | `full-e.keras` | `train-log-e.txt` | stopped at ep 33 (2026-12-13) | — | — | — | — |
 | f | same as e, on the GPU (WSL2), `--skip-baseline` | `full-f.keras` | `train-log-f.txt` | 1.12 → 0.31 (same as d) | 0.690 (ep 159) | 1028/1400 | 0.681 | 146/245, 717/910, 165/245 |
 | g | same as f, on 256 crops (`dataset/prepared-all-256`) | `full-g.keras` (in `prepared-all-256`) | `train-log-g.txt` (in `prepared-all-256`) | 1.11 → 0.44 | 0.642 (ep 106) | 909/1400 | 0.609 | 147/245, 601/910, 161/245 |
@@ -68,7 +70,7 @@ Result: the first outcome. The loss fell from 1.12 to 0.30, with no flat start (
 - validation steadier but test about the same: the schedule is not the limit; next, try larger crops or more data.
 - test lower: the rate fell too fast for the model to finish learning; next, try more epochs with the same schedule.
 
-The first attempt at run e stopped at epoch 39 on 2026-12-12, 22:59, without an error in the log (best val macro-F1 so far 0.572 at ep 37). Its log and checkpoint were kept as `train-log-e-interrupted-ep39.txt` and `full-e-interrupted-ep39.keras`. Run e was restarted from scratch on 2026-12-13 with the same command (the cosine schedule needs the full 200 epochs in one go).
+The first attempt at run e stopped at epoch 39 on 2026-12-12, 22:59, without an error in the log (best val macro-F1 so far 0.572 at ep 37). Its log and checkpoint (`train-log-e-interrupted-ep39.txt`, `full-e-interrupted-ep39.keras`) were later deleted in the project cleanup. Run e was restarted from scratch on 2026-12-13 with the same command (the cosine schedule needs the full 200 epochs in one go).
 
 The second attempt (2026-12-13, CPU) also stopped without an error, at epoch 33 (log ends at 19:14; best val so far 0.316). It was not restarted on the CPU; run f is the same run on the GPU.
 

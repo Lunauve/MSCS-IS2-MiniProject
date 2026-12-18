@@ -4,7 +4,7 @@ __pycache__/
 .venv/
 venv/
 
-# Trained models (rebuild with train_checker.py)
+# Trained models (rebuild with src/train_checker_v*.py)
 *.keras
 
 # Pilot crops are copies of dataset/prepared-s01/pits; pits.csv keeps the split
@@ -28,5 +28,5 @@ desktop.ini
 .DS_Store
 
 # Untracked on purpose: re-downloadable tool and rebuildable crops
-tectonic.exe
+tools/
 dataset/prepared-*/

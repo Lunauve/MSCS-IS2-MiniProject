@@ -10,6 +10,7 @@ From a phone on the same network, open the "Network URL" that Streamlit prints.
 """
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -17,9 +18,12 @@ import streamlit as st
 import streamlit.components.v1 as components
 from PIL import Image, ImageOps
 
-from prepare_dataset import PITS, Aligner, load_photo
-
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from prepare_dataset import PITS, Aligner, load_photo  # noqa: E402 (needs src on the path)
+
+CALIBRATION = ROOT / "data/calibration.json"
 MODEL = ROOT / "dataset/full-s01-s05-resplit/full-n.keras"
 COUNTS = (6, 7, 8)
 COLOURS = {6: "#ff2a3d", 7: "#5a3415", 8: "#b14dff"}  # red: one short, plain wood: right, purple: one extra
@@ -31,9 +35,9 @@ def load():
 
     import train_checker_v9  # noqa: F401 (registers the density head for loading)
 
-    config = json.loads((ROOT / "calibration.json").read_text(encoding="utf-8-sig"))
+    config = json.loads(CALIBRATION.read_text(encoding="utf-8-sig"))
     boxes = {pit: config[pit] for pit in PITS}
-    aligner = Aligner(load_photo(ROOT / config["reference"]), boxes)
+    aligner = Aligner(load_photo(CALIBRATION.parent / config["reference"]), boxes)
     return aligner, boxes, keras.models.load_model(MODEL, compile=False)
 
 

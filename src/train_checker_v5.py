@@ -1,4 +1,4 @@
-"""Train and evaluate the sungka setup checker (6, 7 or 8 shells per pit). See 03-proposed-ml-dl-approach.md.
+"""Train and evaluate the sungka setup checker (6, 7 or 8 shells per pit). See docs/proposal/03-proposed-ml-dl-approach.md.
 
 Trains on the output of prepare_dataset.py. Mixed-count boards (Stage 1) are scored per pit;
 correct and one-moved-shell boards (Stage 2) are also scored as whole boards.
